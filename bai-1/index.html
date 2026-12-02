@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --pink:#db2777; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
+  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
   *{ box-sizing:border-box; margin:0; padding:0; }
   body{ font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55; }
   .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 60px; }
@@ -28,6 +28,7 @@
   .fcard .wrong{ color:var(--bad); text-decoration:line-through; }
   .fcard .right{ color:var(--good); font-weight:700; }
   .fcard .note{ color:var(--muted); font-size:16.5px; margin-top:6px; }
+  .blockLabel{ font-weight:800; color:var(--teal); margin:18px 0 4px; font-size:17px; text-transform:uppercase; letter-spacing:.4px; }
   .q{ border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; }
   .q .qtext{ font-weight:700; margin-bottom:10px; }
   .opts{ display:grid; gap:8px; }
@@ -42,11 +43,11 @@
   button.btn.teal{ background:var(--teal); } button.btn:disabled{ background:#cbd5e1; cursor:default; }
   .explain{ display:none; margin-top:10px; background:#fffbeb; border:1.5px dashed #d97706; border-radius:10px; padding:10px 12px; font-size:17px; }
   .explain.show{ display:block; }
-  .ruleLink{ display:none; margin-top:6px; font-size:16px; color:var(--indigo-d); font-weight:700; }
-  .ruleLink.show{ display:block; }
   .wrInput{ width:100%; font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; margin-top:8px; }
   .model{ display:none; margin-top:8px; color:var(--good); font-weight:700; }
   .model.show{ display:block; }
+  .passage{ background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:18px; margin-bottom:8px; }
+  .passage h3{ color:var(--indigo-d); margin-bottom:8px; }
   .reportCard{ border:3px solid var(--indigo); border-radius:18px; padding:22px; background:#fbfbff; }
   .reportCard h3{ text-align:center; color:var(--indigo-d); font-size:24px; }
   .scoreRow{ display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1.5px dashed var(--line); font-weight:600; }
@@ -66,7 +67,7 @@
   </header>
 
   <div class="scoreBar">
-    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 37</span>
+    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 0</span>
     <span style="color:var(--muted);font-weight:600">Làm đúng ngay lần Check đầu tiên mới được điểm nhé!</span>
   </div>
 
@@ -78,28 +79,29 @@
   </section>
 
   <section>
-    <h2>🃏 Phần 1 — Thẻ công thức</h2>
-    <p class="sub">Đọc kĩ 4 thẻ này trước khi luyện tập. Khi làm bài bị sai, quay lại đúng thẻ để xem lại công thức nhé.</p>
-    <div id="cardBox"></div>
+    <h2>🃏 Phần 1 — Ôn từng điểm ngữ pháp</h2>
+    <p class="sub">Mỗi điểm ngữ pháp có: <b>thẻ lí thuyết → bài tập trắc nghiệm → viết lại câu</b>, học xong điểm nào luyện ngay điểm đó cho chắc.</p>
+    <div id="blockBox"></div>
   </section>
 
   <section>
-    <h2>✏️ Phần 2 — Luyện có hướng dẫn</h2>
-    <p class="sub">Làm từng câu rồi bấm Check. Sai thì đọc giải thích và xem lại thẻ công thức, đừng đoán mò!</p>
-    <div id="guidedBox"></div>
-  </section>
-
-  <section>
-    <h2>🎯 Phần 3 — Dạng đề Tuyển sinh 10</h2>
-    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
+    <h2>🎯 Phần 2 — Dạng đề Tuyển sinh 10</h2>
+    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu tổng hợp. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
     <div id="ts10Box"></div>
     <div id="ts10wrBox"></div>
   </section>
 
   <section>
-    <h2>🔧 Phần 4 — Sửa lỗi sai</h2>
+    <h2>🔧 Phần 3 — Sửa lỗi sai</h2>
     <p class="sub">Mỗi câu dưới đây có MỘT lỗi ngữ pháp. Chọn phiên bản đã sửa đúng hoàn toàn.</p>
     <div id="fixBox"></div>
+  </section>
+
+  <section>
+    <h2>📖 Phần 4 — Đọc hiểu</h2>
+    <p class="sub">Bài đọc này dùng chính các điểm ngữ pháp và từ vựng vừa ôn. Đọc kĩ rồi trả lời câu hỏi.</p>
+    <div class="passage"><h3 id="rdTitle"></h3><div id="rdText"></div></div>
+    <div id="rdBox"></div>
   </section>
 
   <section>
@@ -116,10 +118,12 @@
       <h3>🌟 GRAMMAR REPORT 🌟</h3>
       <div style="text-align:center;font-weight:700;margin:6px 0" id="rpName"></div>
       <div class="scoreRow"><span>🔍 Chẩn đoán (không tính điểm)</span><span id="rpDiag"></span></div>
-      <div class="scoreRow"><span>✏️ Luyện có hướng dẫn</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✏️ Luyện trắc nghiệm theo điểm</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✍️ Viết lại câu theo điểm</span><span id="rpBwr"></span></div>
       <div class="scoreRow"><span>🎯 Dạng đề TS10 — trắc nghiệm</span><span id="rpTs"></span></div>
       <div class="scoreRow"><span>🎯 Dạng đề TS10 — viết lại câu</span><span id="rpWr"></span></div>
       <div class="scoreRow"><span>🔧 Sửa lỗi sai</span><span id="rpFix"></span></div>
+      <div class="scoreRow"><span>📖 Đọc hiểu</span><span id="rpRd"></span></div>
       <div class="scoreRow"><span>🌀 Mini-test tổng hợp</span><span id="rpMini"></span></div>
       <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
       <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
@@ -132,112 +136,123 @@
 <button id="scrollBtn" title="Cuộn xuống">⬇</button>
 
 <script>
-const DATA = {"cards":[{"ex":["I don't know what to do.","She asked me how to get to the station."],"formula":"Wh-word (what / where / when / how / which / who) + to + V · ask / tell / show + O + Wh-word + to V","note":"Sau từ để hỏi LUÔN có 'to + động từ nguyên mẫu', không chia thêm động từ nữa.","right":"I don't know what to do.","title":"Question words + to-infinitive","wrong":"I don't know what do."},{"ex":["This folk song has been handed down for generations.","We ran out of water during the trip."],"formula":"hand down / pass down = truyền lại · come back = quay lại · look around = đi ngắm quanh, tham quan · find out = tìm ra, biết được · cut down on = cắt giảm · set up = thành lập, dựng lên · run out of = hết, cạn kiệt","note":"Học phrasal verb theo cả cụm: 'run out of' và 'cut down on' luôn đi kèm 'of / on', không được bỏ.","right":"We ran out of water during the trip.","title":"Phrasal verbs — Unit 1","wrong":"We ran out from water during the trip."},{"ex":["This bag is cheaper than that one.","She is as tall as her mother."],"formula":"Tính từ ngắn + -er + than · more + tính từ dài + than · good → better, bad → worse · as + tính từ + as (bằng nhau)","note":"Tính từ ngắn chỉ thêm -er, KHÔNG dùng thêm 'more'. Thấy 'than' là dấu hiệu của so sánh hơn.","right":"This bag is cheaper than that one.","title":"Comparisons — So sánh hơn & so sánh bằng","wrong":"This bag is more cheaper than that one."},{"ex":["He goes to school every day.","Look! He is running to school."],"formula":"Hiện tại đơn: S + V(s/es) — dấu hiệu: always, usually, every day/week · Hiện tại tiếp diễn: S + am/is/are + V-ing — dấu hiệu: now, right now, Look!, Listen!","note":"Nhìn từ dấu hiệu trước khi chọn thì: thói quen/lặp lại → hiện tại đơn; đang xảy ra → hiện tại tiếp diễn.","right":"Look! He is running to school now.","title":"Present simple vs Present continuous","wrong":"Look! He runs to school now."}],"diag":[{"a":0,"e":"Sau từ để hỏi (how) phải dùng 'to + V': how to get = làm sao để đến.","o":["how to get","how get","to how get","how getting"],"q":"I don't know ___ to the craft village."},{"a":1,"e":"'Hand down' = truyền lại cho thế hệ sau. Các đáp án khác không hợp nghĩa.","o":["cut down","handed down","run out","looked around"],"q":"These traditional recipes have been ___ from generation to generation."},{"a":2,"e":"Có 'than' nên dùng so sánh hơn. 'Quiet' là tính từ ngắn → thêm -er: quieter.","o":["more quiet","quietest","quieter","most quiet"],"q":"This village is ___ than the one we visited last year."},{"a":3,"e":"Có 'Look!' → hành động đang diễn ra → hiện tại tiếp diễn: are making.","o":["makes","make","made","are making"],"q":"Look! The artisans ___ pottery in the workshop."},{"a":3,"e":"Cấu trúc: ask + O + Wh-word + to V → what to prepare.","o":["what preparing","to what prepare","what prepare","what to prepare"],"q":"She asked me ___ for the community festival."}],"fix":[{"a":1,"e":"Lỗi: thiếu 'to' sau từ để hỏi. Đúng: Wh-word + to + V → what to do.","o":["I don't know what do.","I don't know what to do.","I don't know what doing.","I don't know to what do."],"q":"Choose the CORRECT sentence."},{"a":0,"e":"Lỗi: dùng cả 'more' lẫn '-er'. Tính từ ngắn 'narrow' chỉ thêm -er: narrower.","o":["This road is narrower than that one.","This road is more narrower than that one.","This road is narrowest than that one.","This road is most narrow than that one."],"q":"Choose the CORRECT sentence."},{"a":2,"e":"Lỗi: dùng sai thì. 'Look! ... right now' → hiện tại tiếp diễn: is making.","o":["Look! She makes a lantern right now.","Look! She make a lantern right now.","Look! She is making a lantern right now.","Look! She made a lantern right now."],"q":"Choose the CORRECT sentence."},{"a":3,"e":"Lỗi: sai giới từ của cụm động từ. 'Run out of' luôn đi với 'of'.","o":["The village has run out from clean water.","The village has run out in clean water.","The village has run out at clean water.","The village has run out of clean water."],"q":"Choose the CORRECT sentence."},{"a":1,"e":"Lỗi: cho tính từ dạng so sánh vào khung so sánh bằng. Đúng: as + tính từ nguyên dạng + as → as big as.","o":["My house is as bigger as yours.","My house is as big as yours.","My house is as biggest as yours.","My house is as more big as yours."],"q":"Choose the CORRECT sentence."}],"guided":[{"a":0,"e":"tell + O + Wh-word + to V → when to come.","o":["when to come","when come","to when come","when coming"],"q":"He told me ___ for the craft fair.","rule":"toinf"},{"a":3,"e":"decide + Wh-word + to V → where to visit.","o":["visiting","visit","to visit where","where to visit"],"q":"We haven't decided ___ the old workshop yet.","rule":"toinf"},{"a":1,"e":"show + O + how + to V → how to cook (chỉ cách làm).","o":["cook","how to cook","how cook","to how cook"],"q":"My mother showed me ___ this traditional dish.","rule":"toinf"},{"a":2,"e":"tell me + where + to V → where to buy.","o":["where buy","where buying","to where buy","where to buy"],"q":"Can you tell me ___ the tickets for the festival?","rule":"toinf"},{"a":0,"e":"'Run out of' = hết, cạn (nguyên liệu) — hợp nghĩa nhất.","o":["run out of","handed down","came back","looked around"],"q":"The workshop has ___ clay, so the artisans stopped working for a day.","rule":"phrasal"},{"a":2,"e":"'Cut down on' = cắt giảm (rác nhựa).","o":["pass down","find out","cut down on","set up"],"q":"Our class decided to ___ plastic waste at school.","rule":"phrasal"},{"a":3,"e":"'Set up' = thành lập (hợp tác xã).","o":["ran out of","looked around","came back","set up"],"q":"Last year, the villagers ___ a cooperative to sell their products.","rule":"phrasal"},{"a":1,"e":"Có 'than' → so sánh hơn; 'expensive' là tính từ dài → more expensive.","o":["expensiver","more expensive","most expensive","expensive"],"q":"Handmade products are often ___ than factory-made ones.","rule":"compare"},{"a":0,"e":"Hai cái bằng nhau (cùng 50 cm) → so sánh bằng: as long as.","o":["as long as","longer","longest","more long"],"q":"This scarf is ___ the red one. Both are 50 cm long.","rule":"compare"},{"a":2,"e":"'Every Sunday' = lịch lặp lại → hiện tại đơn; chủ ngữ số ít (market) → opens.","o":["is opening","are opening","opens","open"],"q":"The craft market ___ at 8 a.m. every Sunday.","rule":"tense"},{"a":1,"e":"Có 'Look!' → đang diễn ra → hiện tại tiếp diễn: are making.","o":["makes","are making","make","made"],"q":"Look! The children ___ lanterns for the festival.","rule":"tense"},{"a":3,"e":"'Every day' → hiện tại đơn; 'my father' số ít → goes.","o":["is going","go","going","goes"],"q":"My father ___ to the workshop by motorbike every day.","rule":"tense"}],"mini":[{"a":0,"e":"know + where + to V → where to go.","o":["where to go","where go","to where go","where going"],"q":"Do you know ___ to the community centre?"},{"a":1,"e":"ask + O + how + to V → how to improve.","o":["how improve","how to improve","to how improve","how improving"],"q":"He asked his teacher ___ his English speaking skill."},{"a":2,"e":"tell + O + when + to V → when to arrive.","o":["when arrive","when arriving","when to arrive","to when arrive"],"q":"They told us ___ at the meeting on time."},{"a":3,"e":"wonder + what + to V → what to cook.","o":["what cook","what cooking","to what cook","what to cook"],"q":"I wonder ___ for the school fair this weekend."},{"a":0,"e":"'Come back' = quay trở lại (ngôi làng).","o":["came back","cut down on","ran out of","handed down"],"q":"After the trip, we ___ to the village to help clean the beach."},{"a":1,"e":"'Find out' = tìm hiểu, biết được (giờ mở cửa).","o":["pass down","find out","come back","set up"],"q":"Let's ___ what time the workshop opens tomorrow."},{"a":2,"e":"Có 'than' → so sánh hơn; 'exciting' là tính từ dài → more exciting.","o":["exciting","most exciting","more exciting","excitingest"],"q":"This year's festival is ___ than last year's."},{"a":3,"e":"Hai người ngang nhau ('equally') → so sánh bằng: as beautiful as.","o":["better","best","more beautiful","as beautiful as"],"q":"Her voice is ___ mine. We sing equally well."},{"a":0,"e":"'Every weekend' → thói quen → hiện tại đơn: visits.","o":["visits","is visiting","visit","are visiting"],"q":"She ___ her grandparents in the countryside every weekend."},{"a":1,"e":"'Right now' → đang diễn ra → hiện tại tiếp diễn: are cleaning.","o":["cleans","are cleaning","clean","cleaned"],"q":"Right now, the students ___ the classroom for the party."}],"remember3":["⚠️ Sau từ để hỏi (what/where/when/how) phải có TO + động từ nguyên mẫu: 'what to do', không bao giờ viết 'what do'.","⚠️ Tính từ ngắn chỉ thêm -ER khi so sánh hơn (cheaper, narrower) — không dùng thêm 'more'; thấy 'than' là nghĩ ngay tới so sánh hơn.","⚠️ Nhìn từ dấu hiệu trước khi chọn thì: every day/always → hiện tại đơn; now/Look!/Listen! → hiện tại tiếp diễn."],"subtitle":"Question words + to-infinitive · Phrasal verbs · So sánh · Ôn thì: hiện tại đơn & hiện tại tiếp diễn","title":"Grammar Rescue 1 — Local Community","ts10mcq":[{"a":0,"e":"know + how + to V → how to use.","o":["how to use","how use","to how use","how using"],"q":"The students didn't know ___ the old tools in the museum."},{"a":1,"e":"tell me + when + to V → when to come.","o":["when come","when to come","to when come","when coming"],"q":"Please tell me ___ at the community house tomorrow."},{"a":2,"e":"'Pass down' = truyền lại qua nhiều thế hệ.","o":["cut down","run out","passed down","looked around"],"q":"The tradition has been ___ in my family for many generations."},{"a":3,"e":"'Look around' = đi ngắm quanh, tham quan phố cổ.","o":["hand down","set up","run out of","look around"],"q":"Tourists often ___ the old quarter before buying souvenirs."},{"a":2,"e":"Có 'than' → so sánh hơn; 'peaceful' là tính từ dài → more peaceful.","o":["peacefuler","most peaceful","more peaceful","peaceful"],"q":"Life in the village is ___ than life in the big city."},{"a":1,"e":"'At the moment' → hiện tại tiếp diễn: are building.","o":["builds","are building","build","built"],"q":"At the moment, the workers ___ a new community hall."}],"ts10wr":[{"accept":["she asked me what to buy for the festival"],"cue":"“What should I buy for the festival?” she asked me. (Rewrite the sentence using a question word + to-infinitive)","e":"Câu hỏi gián tiếp: asked me + what + to buy; bỏ 'should I'.","model":"She asked me what to buy for the festival."},{"accept":["this village is more crowded than any other village in the region"],"cue":"No village in the region is as crowded as this one. (Rewrite the sentence using 'more crowded')","e":"Đảo ngược so sánh bằng thành so sánh hơn: S + be + more + adj + than any other...","model":"This village is more crowded than any other village in the region."},{"accept":["my grandfather set up this pottery workshop in 1980"],"cue":"My grandfather started this pottery workshop in 1980. (Rewrite the sentence using 'set up')","e":"'Set up' = thành lập; quá khứ của set là set (không đổi).","model":"My grandfather set up this pottery workshop in 1980."},{"accept":["she writes a report about her community every week"],"cue":"She is writing a report about her community now. (Rewrite the sentence with 'every week' instead of 'now')","e":"'Every week' là thói quen → hiện tại đơn: writes (she + V-s).","model":"She writes a report about her community every week."}]};
-const RULE2CARD = { toinf:0, phrasal:1, compare:2, tense:3 };
-const state = { diag:{score:0,done:0}, guided:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, mini:{score:0} };
-const TOTAL = DATA.guided.length + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.mini.length;
+const DATA = {"cards": [{"ex": ["I don't know what to do.", "She asked me how to get to the station."], "formula": "Wh-word (what / where / when / how / which / who) + to + V · ask / tell / show + O + Wh-word + to V", "note": "Sau từ để hỏi LUÔN có 'to + động từ nguyên mẫu', không chia thêm động từ nữa.", "right": "I don't know what to do.", "title": "Question words + to-infinitive", "wrong": "I don't know what do.", "key": "toinf"}, {"ex": ["This folk song has been handed down for generations.", "We ran out of water during the trip."], "formula": "hand down / pass down = truyền lại · come back = quay lại · look around = đi ngắm quanh, tham quan · find out = tìm ra, biết được · cut down on = cắt giảm · set up = thành lập, dựng lên · run out of = hết, cạn kiệt", "note": "Học phrasal verb theo cả cụm: 'run out of' và 'cut down on' luôn đi kèm 'of / on', không được bỏ.", "right": "We ran out of water during the trip.", "title": "Phrasal verbs — Unit 1", "wrong": "We ran out from water during the trip.", "key": "phrasal"}, {"ex": ["This bag is cheaper than that one.", "She is as tall as her mother."], "formula": "Tính từ ngắn + -er + than · more + tính từ dài + than · good → better, bad → worse · as + tính từ + as (bằng nhau)", "note": "Tính từ ngắn chỉ thêm -er, KHÔNG dùng thêm 'more'. Thấy 'than' là dấu hiệu của so sánh hơn.", "right": "This bag is cheaper than that one.", "title": "Comparisons — So sánh hơn & so sánh bằng", "wrong": "This bag is more cheaper than that one.", "key": "compare"}, {"ex": ["He goes to school every day.", "Look! He is running to school."], "formula": "Hiện tại đơn: S + V(s/es) — dấu hiệu: always, usually, every day/week · Hiện tại tiếp diễn: S + am/is/are + V-ing — dấu hiệu: now, right now, Look!, Listen!", "note": "Nhìn từ dấu hiệu trước khi chọn thì: thói quen/lặp lại → hiện tại đơn; đang xảy ra → hiện tại tiếp diễn.", "right": "Look! He is running to school now.", "title": "Present simple vs Present continuous", "wrong": "Look! He runs to school now.", "key": "tense"}], "diag": [{"a": 0, "e": "Sau từ để hỏi (how) phải dùng 'to + V': how to get = làm sao để đến.", "o": ["how to get", "how get", "to how get", "how getting"], "q": "I don't know ___ to the craft village."}, {"a": 1, "e": "'Hand down' = truyền lại cho thế hệ sau. Các đáp án khác không hợp nghĩa.", "o": ["cut down", "handed down", "run out", "looked around"], "q": "These traditional recipes have been ___ from generation to generation."}, {"a": 2, "e": "Có 'than' nên dùng so sánh hơn. 'Quiet' là tính từ ngắn → thêm -er: quieter.", "o": ["more quiet", "quietest", "quieter", "most quiet"], "q": "This village is ___ than the one we visited last year."}, {"a": 3, "e": "Có 'Look!' → hành động đang diễn ra → hiện tại tiếp diễn: are making.", "o": ["makes", "make", "made", "are making"], "q": "Look! The artisans ___ pottery in the workshop."}, {"a": 3, "e": "Cấu trúc: ask + O + Wh-word + to V → what to prepare.", "o": ["what preparing", "to what prepare", "what prepare", "what to prepare"], "q": "She asked me ___ for the community festival."}], "fix": [{"a": 1, "e": "Lỗi: thiếu 'to' sau từ để hỏi. Đúng: Wh-word + to + V → what to do.", "o": ["I don't know what do.", "I don't know what to do.", "I don't know what doing.", "I don't know to what do."], "q": "Choose the CORRECT sentence."}, {"a": 0, "e": "Lỗi: dùng cả 'more' lẫn '-er'. Tính từ ngắn 'narrow' chỉ thêm -er: narrower.", "o": ["This road is narrower than that one.", "This road is more narrower than that one.", "This road is narrowest than that one.", "This road is most narrow than that one."], "q": "Choose the CORRECT sentence."}, {"a": 2, "e": "Lỗi: dùng sai thì. 'Look! ... right now' → hiện tại tiếp diễn: is making.", "o": ["Look! She makes a lantern right now.", "Look! She make a lantern right now.", "Look! She is making a lantern right now.", "Look! She made a lantern right now."], "q": "Choose the CORRECT sentence."}, {"a": 3, "e": "Lỗi: sai giới từ của cụm động từ. 'Run out of' luôn đi với 'of'.", "o": ["The village has run out from clean water.", "The village has run out in clean water.", "The village has run out at clean water.", "The village has run out of clean water."], "q": "Choose the CORRECT sentence."}, {"a": 1, "e": "Lỗi: cho tính từ dạng so sánh vào khung so sánh bằng. Đúng: as + tính từ nguyên dạng + as → as big as.", "o": ["My house is as bigger as yours.", "My house is as big as yours.", "My house is as biggest as yours.", "My house is as more big as yours."], "q": "Choose the CORRECT sentence."}], "guided": [{"a": 0, "e": "tell + O + Wh-word + to V → when to come.", "o": ["when to come", "when come", "to when come", "when coming"], "q": "He told me ___ for the craft fair.", "rule": "toinf"}, {"a": 3, "e": "decide + Wh-word + to V → where to visit.", "o": ["visiting", "visit", "to visit where", "where to visit"], "q": "We haven't decided ___ the old workshop yet.", "rule": "toinf"}, {"a": 1, "e": "show + O + how + to V → how to cook (chỉ cách làm).", "o": ["cook", "how to cook", "how cook", "to how cook"], "q": "My mother showed me ___ this traditional dish.", "rule": "toinf"}, {"a": 2, "e": "tell me + where + to V → where to buy.", "o": ["where buy", "where buying", "to where buy", "where to buy"], "q": "Can you tell me ___ the tickets for the festival?", "rule": "toinf"}, {"a": 0, "e": "'Run out of' = hết, cạn (nguyên liệu) — hợp nghĩa nhất.", "o": ["run out of", "handed down", "came back", "looked around"], "q": "The workshop has ___ clay, so the artisans stopped working for a day.", "rule": "phrasal"}, {"a": 2, "e": "'Cut down on' = cắt giảm (rác nhựa).", "o": ["pass down", "find out", "cut down on", "set up"], "q": "Our class decided to ___ plastic waste at school.", "rule": "phrasal"}, {"a": 3, "e": "'Set up' = thành lập (hợp tác xã).", "o": ["ran out of", "looked around", "came back", "set up"], "q": "Last year, the villagers ___ a cooperative to sell their products.", "rule": "phrasal"}, {"a": 1, "e": "Có 'than' → so sánh hơn; 'expensive' là tính từ dài → more expensive.", "o": ["expensiver", "more expensive", "most expensive", "expensive"], "q": "Handmade products are often ___ than factory-made ones.", "rule": "compare"}, {"a": 0, "e": "Hai cái bằng nhau (cùng 50 cm) → so sánh bằng: as long as.", "o": ["as long as", "longer", "longest", "more long"], "q": "This scarf is ___ the red one. Both are 50 cm long.", "rule": "compare"}, {"a": 2, "e": "'Every Sunday' = lịch lặp lại → hiện tại đơn; chủ ngữ số ít (market) → opens.", "o": ["is opening", "are opening", "opens", "open"], "q": "The craft market ___ at 8 a.m. every Sunday.", "rule": "tense"}, {"a": 1, "e": "Có 'Look!' → đang diễn ra → hiện tại tiếp diễn: are making.", "o": ["makes", "are making", "make", "made"], "q": "Look! The children ___ lanterns for the festival.", "rule": "tense"}, {"a": 3, "e": "'Every day' → hiện tại đơn; 'my father' số ít → goes.", "o": ["is going", "go", "going", "goes"], "q": "My father ___ to the workshop by motorbike every day.", "rule": "tense"}], "mini": [{"a": 0, "e": "know + where + to V → where to go.", "o": ["where to go", "where go", "to where go", "where going"], "q": "Do you know ___ to the community centre?"}, {"a": 1, "e": "ask + O + how + to V → how to improve.", "o": ["how improve", "how to improve", "to how improve", "how improving"], "q": "He asked his teacher ___ his English speaking skill."}, {"a": 2, "e": "tell + O + when + to V → when to arrive.", "o": ["when arrive", "when arriving", "when to arrive", "to when arrive"], "q": "They told us ___ at the meeting on time."}, {"a": 3, "e": "wonder + what + to V → what to cook.", "o": ["what cook", "what cooking", "to what cook", "what to cook"], "q": "I wonder ___ for the school fair this weekend."}, {"a": 0, "e": "'Come back' = quay trở lại (ngôi làng).", "o": ["came back", "cut down on", "ran out of", "handed down"], "q": "After the trip, we ___ to the village to help clean the beach."}, {"a": 1, "e": "'Find out' = tìm hiểu, biết được (giờ mở cửa).", "o": ["pass down", "find out", "come back", "set up"], "q": "Let's ___ what time the workshop opens tomorrow."}, {"a": 2, "e": "Có 'than' → so sánh hơn; 'exciting' là tính từ dài → more exciting.", "o": ["exciting", "most exciting", "more exciting", "excitingest"], "q": "This year's festival is ___ than last year's."}, {"a": 3, "e": "Hai người ngang nhau ('equally') → so sánh bằng: as beautiful as.", "o": ["better", "best", "more beautiful", "as beautiful as"], "q": "Her voice is ___ mine. We sing equally well."}, {"a": 0, "e": "'Every weekend' → thói quen → hiện tại đơn: visits.", "o": ["visits", "is visiting", "visit", "are visiting"], "q": "She ___ her grandparents in the countryside every weekend."}, {"a": 1, "e": "'Right now' → đang diễn ra → hiện tại tiếp diễn: are cleaning.", "o": ["cleans", "are cleaning", "clean", "cleaned"], "q": "Right now, the students ___ the classroom for the party."}], "remember3": ["⚠️ Sau từ để hỏi (what/where/when/how) phải có TO + động từ nguyên mẫu: 'what to do', không bao giờ viết 'what do'.", "⚠️ Tính từ ngắn chỉ thêm -ER khi so sánh hơn (cheaper, narrower) — không dùng thêm 'more'; thấy 'than' là nghĩ ngay tới so sánh hơn.", "⚠️ Nhìn từ dấu hiệu trước khi chọn thì: every day/always → hiện tại đơn; now/Look!/Listen! → hiện tại tiếp diễn."], "subtitle": "Question words + to-infinitive · Phrasal verbs · So sánh · Ôn thì: hiện tại đơn & hiện tại tiếp diễn", "title": "Grammar Rescue 1 — Local Community", "ts10mcq": [{"a": 0, "e": "know + how + to V → how to use.", "o": ["how to use", "how use", "to how use", "how using"], "q": "The students didn't know ___ the old tools in the museum."}, {"a": 1, "e": "tell me + when + to V → when to come.", "o": ["when come", "when to come", "to when come", "when coming"], "q": "Please tell me ___ at the community house tomorrow."}, {"a": 2, "e": "'Pass down' = truyền lại qua nhiều thế hệ.", "o": ["cut down", "run out", "passed down", "looked around"], "q": "The tradition has been ___ in my family for many generations."}, {"a": 3, "e": "'Look around' = đi ngắm quanh, tham quan phố cổ.", "o": ["hand down", "set up", "run out of", "look around"], "q": "Tourists often ___ the old quarter before buying souvenirs."}, {"a": 2, "e": "Có 'than' → so sánh hơn; 'peaceful' là tính từ dài → more peaceful.", "o": ["peacefuler", "most peaceful", "more peaceful", "peaceful"], "q": "Life in the village is ___ than life in the big city."}, {"a": 1, "e": "'At the moment' → hiện tại tiếp diễn: are building.", "o": ["builds", "are building", "build", "built"], "q": "At the moment, the workers ___ a new community hall."}], "ts10wr": [{"accept": ["she asked me what to buy for the festival"], "cue": "“What should I buy for the festival?” she asked me. (Rewrite the sentence using a question word + to-infinitive)", "e": "Câu hỏi gián tiếp: asked me + what + to buy; bỏ 'should I'.", "model": "She asked me what to buy for the festival."}, {"accept": ["this village is more crowded than any other village in the region"], "cue": "No village in the region is as crowded as this one. (Rewrite the sentence using 'more crowded')", "e": "Đảo ngược so sánh bằng thành so sánh hơn: S + be + more + adj + than any other...", "model": "This village is more crowded than any other village in the region."}, {"accept": ["my grandfather set up this pottery workshop in 1980"], "cue": "My grandfather started this pottery workshop in 1980. (Rewrite the sentence using 'set up')", "e": "'Set up' = thành lập; quá khứ của set là set (không đổi).", "model": "My grandfather set up this pottery workshop in 1980."}, {"accept": ["she writes a report about her community every week"], "cue": "She is writing a report about her community now. (Rewrite the sentence with 'every week' instead of 'now')", "e": "'Every week' là thói quen → hiện tại đơn: writes (she + V-s).", "model": "She writes a report about her community every week."}], "blockWr": {"compare": [{"accept": ["my village is as quiet as your village"], "cue": "My village is quiet. Your village is quiet too. (Rewrite with 'as … as')", "e": "So sánh bằng: as + adj + as — 'quiet' giữ nguyên, không thêm -er.", "model": "My village is as quiet as your village."}], "phrasal": [{"accept": ["the villagers came back to their village after the festival"], "cue": "The villagers returned to their village after the festival. (Rewrite with 'come back')", "e": "'Return' = come back; quá khứ của come là came.", "model": "The villagers came back to their village after the festival."}, {"accept": ["he set up a small workshop in 2010"], "cue": "He established a small workshop in 2010. (Rewrite with 'set up')", "e": "'Establish' = set up (thành lập); quá khứ của set là set.", "model": "He set up a small workshop in 2010."}], "tense": [{"accept": ["she is making pottery at the moment"], "cue": "She makes pottery every day. (Rewrite with 'at the moment' — present continuous)", "e": "'At the moment' là dấu hiệu hiện tại tiếp diễn: is + V-ing (making).", "model": "She is making pottery at the moment."}], "toinf": [{"accept": ["i dont know where to go for help"], "cue": "I don't know where I should go for help. (Rewrite with 'where to')", "e": "Sau question word (where) dùng to + V, bỏ 'I should': where to go.", "model": "I don't know where to go for help."}, {"accept": ["my mother told me how to make the lanterns"], "cue": "My mother told me how I could make the lanterns. (Rewrite with 'how to')", "e": "Cấu trúc tell + O + how to + V: told me how to make.", "model": "My mother told me how to make the lanterns."}]}, "reading": {"qs": [{"a": 1, "e": "Toàn bài kể về Minh phụ giúp xưởng gốm gia đình và giới thiệu nghề truyền thống cho du khách.", "o": ["How to make a pottery vase step by step", "A teenager who helps in his family's pottery village and shares the tradition with visitors", "The long history of Bat Trang village", "Why tourists like buying teapots"], "q": "What is the passage mainly about?"}, {"a": 2, "e": "Trong bài: 'My grandmother passed down her pottery skills to my mother.'", "o": ["A tourist", "Minh", "Minh's grandmother", "Her father"], "q": "Who passed down the pottery skills to Minh's mother?"}, {"a": 3, "e": "Người vẽ hoa lên cốc là chị của Minh; em trai chỉ đứng xem và cười.", "o": ["Minh's father is making a big vase when the tourists visit.", "The workshop is busier than usual today.", "Visitors ask Minh what to buy as souvenirs.", "Minh's little brother is painting flowers on some cups."], "q": "Which of the following is NOT true according to the passage?"}, {"a": 2, "e": "'Cut down on' = cắt giảm (reduce), ở đây là giảm dùng nhựa.", "o": ["increase", "clean", "reduce", "sell"], "q": "The phrase 'cut down on' in the passage is closest in meaning to ______."}, {"a": 0, "e": "'Them' thay cho 'a group of tourists' ở câu trước — Minh dẫn du khách đi quanh làng.", "o": ["the tourists", "Minh's parents", "the pots", "young people"], "q": "The word 'them' in 'I am showing them around the village' refers to ______."}], "text": "My name is Minh, and I live in Bat Trang, a famous pottery village near Ha Noi. Every weekend, I help my parents in our small family workshop. My grandmother passed down her pottery skills to my mother, and now my mother is teaching me. She showed me how to shape the clay and how to paint simple patterns on the pots. Pottery is harder than it looks, but I practise every day.<br><br>Right now, my father is making a big vase while my sister is painting flowers on some cups. The workshop is busier than usual because a group of tourists is visiting today. I am showing them around the village, and they are looking around the old kiln with great interest. My little brother is watching us and smiling.<br><br>Many visitors ask me what to buy as souvenirs, so I tell them where to find the best teapots. Our village is becoming more popular than before, but we try to cut down on plastic and keep the streets clean. I am proud that young people like me can hand down this tradition to the future. Next month, our school is setting up a small exhibition, and I hope more teenagers will come back to learn the craft.", "title": "Minh and the Pottery Village"}};
+const state = { diag:{score:0,done:0}, guided:{score:0}, bwr:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, rd:{score:0}, mini:{score:0} };
+const BWR_TOTAL = Object.values(DATA.blockWr).reduce(function(n, arr){ return n + arr.length; }, 0);
+const TOTAL = DATA.guided.length + BWR_TOTAL + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.reading.qs.length + DATA.mini.length;
 
 document.getElementById('hTitle').textContent = '🛟 ' + DATA.title;
 document.getElementById('hSub').textContent = DATA.subtitle;
+document.getElementById('rdTitle').textContent = DATA.reading.title;
+document.getElementById('rdText').innerHTML = DATA.reading.text;
 
 function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
-function updTotal(){
-  const t = state.guided.score + state.ts.score + state.wr.score + state.fix.score + state.mini.score;
-  document.getElementById('totalChip').textContent = t + ' / ' + TOTAL;
-}
+function totalScore(){ return state.guided.score + state.bwr.score + state.ts.score + state.wr.score + state.fix.score + state.rd.score + state.mini.score; }
+function updTotal(){ document.getElementById('totalChip').textContent = totalScore() + ' / ' + TOTAL; }
 
-function renderMCQ(boxId, items, secKey, opts){
-  opts = opts || {};
-  const box = document.getElementById(boxId);
-  items.forEach(function(it, i){
-    const div = document.createElement('div'); div.className = 'q';
-    let html = '<div class="qtext">' + (i+1) + '. ' + it.q + '</div><div class="opts">';
-    it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
-    html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>';
-    html += '<div class="explain"></div>';
-    if(opts.ruleLink && it.rule !== undefined){ html += '<div class="ruleLink"></div>'; }
-    div.innerHTML = html;
-    let sel = -1, checked = false;
-    const optBtns = div.querySelectorAll('.opt');
-    optBtns.forEach(function(b){
-      b.addEventListener('click', function(){
-        if(checked) return;
-        sel = parseInt(b.dataset.j, 10);
-        optBtns.forEach(function(x){ x.classList.remove('sel'); });
-        b.classList.add('sel');
-      });
+function makeMCQ(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  let html = '<div class="qtext">' + numLabel + '. ' + it.q + '</div><div class="opts">';
+  it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
+  html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div><div class="explain"></div>';
+  div.innerHTML = html;
+  let sel = -1, checked = false;
+  const optBtns = div.querySelectorAll('.opt');
+  optBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(checked) return;
+      sel = parseInt(b.dataset.j, 10);
+      optBtns.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
     });
-    div.querySelector('.checkBtn').addEventListener('click', function(){
-      if(checked || sel < 0){ if(sel < 0 && !checked) alert('Chọn một đáp án trước đã nhé!'); return; }
-      checked = true;
-      const ok = sel === it.a;
-      if(ok) state[secKey].score++;
-      optBtns.forEach(function(b, j){
-        b.disabled = true;
-        if(j === it.a) b.classList.add('correct');
-        else if(j === sel) b.classList.add('wrong');
-      });
-      const ex = div.querySelector('.explain');
-      ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
-      ex.classList.add('show');
-      if(!ok && opts.ruleLink && it.rule !== undefined){
-        const rl = div.querySelector('.ruleLink');
-        rl.textContent = '📖 Xem lại thẻ công thức: “' + DATA.cards[RULE2CARD[it.rule]].title + '” ở Phần 1 nhé.';
-        rl.classList.add('show');
-      }
-      this.disabled = true;
-      if(secKey === 'diag'){
-        state.diag.done++;
-        if(state.diag.done === DATA.diag.length){
-          document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
-        }
-      }
-      updTotal();
-    });
-    box.appendChild(div);
   });
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    if(sel < 0){ alert('Chọn một đáp án trước đã nhé!'); return; }
+    checked = true;
+    const ok = sel === it.a;
+    if(ok) state[secKey].score++;
+    optBtns.forEach(function(b, j){
+      b.disabled = true;
+      if(j === it.a) b.classList.add('correct');
+      else if(j === sel) b.classList.add('wrong');
+    });
+    const ex = div.querySelector('.explain');
+    ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
+    ex.classList.add('show');
+    this.disabled = true;
+    if(secKey === 'diag'){
+      state.diag.done++;
+      if(state.diag.done === DATA.diag.length){
+        document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
+      }
+    }
+    updTotal();
+  });
+  return div;
 }
 
-function renderCards(){
-  const box = document.getElementById('cardBox');
-  DATA.cards.forEach(function(c, i){
-    const div = document.createElement('div'); div.className = 'fcard';
-    let html = '<h3>Thẻ ' + (i+1) + ' — ' + c.title + '</h3><div class="formula">' + c.formula + '</div>';
+function makeWriting(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  div.innerHTML = '<div class="qtext">' + numLabel + '. ' + it.cue + '</div>' +
+    '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
+    '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
+    '<div class="model"></div><div class="explain"></div>';
+  let checked = false;
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    const v = norm(div.querySelector('.wrInput').value);
+    if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
+    checked = true;
+    const ok = it.accept.map(norm).indexOf(v) >= 0;
+    if(ok) state[secKey].score++;
+    const m = div.querySelector('.model');
+    m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
+    m.classList.add('show');
+    const ex = div.querySelector('.explain');
+    ex.textContent = it.e; ex.classList.add('show');
+    this.disabled = true;
+    div.querySelector('.wrInput').disabled = true;
+    updTotal();
+  });
+  return div;
+}
+
+function renderBlocks(){
+  const box = document.getElementById('blockBox');
+  DATA.cards.forEach(function(c, ci){
+    const fc = document.createElement('div'); fc.className = 'fcard';
+    let html = '<h3>Thẻ ' + (ci+1) + ' — ' + c.title + '</h3><div class="formula">' + c.formula + '</div>';
     c.ex.forEach(function(e){ html += '<div class="ex">✅ ' + e + '</div>'; });
     html += '<div class="ex"><span class="wrong">✗ ' + c.wrong + '</span> → <span class="right">✓ ' + c.right + '</span></div>';
     html += '<div class="note">💡 ' + c.note + '</div>';
-    div.innerHTML = html;
-    box.appendChild(div);
+    fc.innerHTML = html;
+    box.appendChild(fc);
+    const key = c.key;
+    const gItems = DATA.guided.filter(function(q){ return q.rule === key; });
+    if(gItems.length){
+      const lab = document.createElement('div'); lab.className = 'blockLabel';
+      lab.textContent = '✏️ Luyện ngay — ' + c.title;
+      box.appendChild(lab);
+      gItems.forEach(function(it, i){ box.appendChild(makeMCQ(it, 'guided', i+1)); });
+    }
+    const wItems = (DATA.blockWr && DATA.blockWr[key]) || [];
+    if(wItems.length){
+      const lab2 = document.createElement('div'); lab2.className = 'blockLabel';
+      lab2.textContent = '✍️ Viết lại câu — ' + c.title;
+      box.appendChild(lab2);
+      wItems.forEach(function(it, i){ box.appendChild(makeWriting(it, 'bwr', i+1)); });
+    }
   });
 }
 
-function renderWriting(){
-  const box = document.getElementById('ts10wrBox');
-  DATA.ts10wr.forEach(function(it, i){
-    const div = document.createElement('div'); div.className = 'q';
-    div.innerHTML = '<div class="qtext">' + (i+1) + '. ' + it.cue + '</div>' +
-      '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
-      '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
-      '<div class="model"></div><div class="explain"></div>';
-    let checked = false;
-    div.querySelector('.checkBtn').addEventListener('click', function(){
-      if(checked) return;
-      const v = norm(div.querySelector('.wrInput').value);
-      if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
-      checked = true;
-      const ok = it.accept.map(norm).indexOf(v) >= 0;
-      if(ok) state.wr.score++;
-      const m = div.querySelector('.model');
-      m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
-      m.classList.add('show');
-      const ex = div.querySelector('.explain');
-      ex.textContent = it.e; ex.classList.add('show');
-      this.disabled = true;
-      div.querySelector('.wrInput').disabled = true;
-      updTotal();
-    });
-    box.appendChild(div);
-  });
+function renderInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeMCQ(it, secKey, i+1)); });
+}
+function renderWritingInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeWriting(it, secKey, i+1)); });
 }
 
 function buildReport(){
@@ -245,24 +260,27 @@ function buildReport(){
   document.getElementById('rpName').textContent = name;
   document.getElementById('rpDiag').textContent = state.diag.score + ' / ' + DATA.diag.length;
   document.getElementById('rpGuided').textContent = state.guided.score + ' / ' + DATA.guided.length;
+  document.getElementById('rpBwr').textContent = state.bwr.score + ' / ' + BWR_TOTAL;
   document.getElementById('rpTs').textContent = state.ts.score + ' / ' + DATA.ts10mcq.length;
   document.getElementById('rpWr').textContent = state.wr.score + ' / ' + DATA.ts10wr.length;
   document.getElementById('rpFix').textContent = state.fix.score + ' / ' + DATA.fix.length;
+  document.getElementById('rpRd').textContent = state.rd.score + ' / ' + DATA.reading.qs.length;
   document.getElementById('rpMini').textContent = state.mini.score + ' / ' + DATA.mini.length;
-  const t = state.guided.score + state.ts.score + state.wr.score + state.fix.score + state.mini.score;
+  const t = totalScore();
   document.getElementById('rpTotal').textContent = t + ' / ' + TOTAL;
-  document.getElementById('rpMsg').textContent = t >= 33 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (t >= 26 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (t >= 18 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại 4 thẻ công thức và làm lại từ Phần 2 nhé 🛟'));
+  const pct = t / TOTAL;
+  document.getElementById('rpMsg').textContent = pct >= 0.85 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (pct >= 0.65 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (pct >= 0.45 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại từng thẻ lí thuyết và làm lại từng phần nhé 🛟'));
   document.getElementById('rpRemember').innerHTML = '<div style="font-weight:800;color:var(--bad)">3 LỖI CẦN NHỚ CỦA BÀI NÀY:</div>' + DATA.remember3.map(function(r){ return '<div>' + r + '</div>'; }).join('');
   document.getElementById('reportCard').style.display = 'block';
 }
 
-renderCards();
-renderMCQ('diagBox', DATA.diag, 'diag');
-renderMCQ('guidedBox', DATA.guided, 'guided', { ruleLink:true });
-renderMCQ('ts10Box', DATA.ts10mcq, 'ts');
-renderWriting();
-renderMCQ('fixBox', DATA.fix, 'fix');
-renderMCQ('miniBox', DATA.mini, 'mini');
+renderInto('diagBox', DATA.diag, 'diag');
+renderBlocks();
+renderInto('ts10Box', DATA.ts10mcq, 'ts');
+renderWritingInto('ts10wrBox', DATA.ts10wr, 'wr');
+renderInto('fixBox', DATA.fix, 'fix');
+renderInto('rdBox', DATA.reading.qs, 'rd');
+renderInto('miniBox', DATA.mini, 'mini');
 updTotal();
 
 const sb = document.getElementById('scrollBtn');
