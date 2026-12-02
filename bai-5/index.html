@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Rescue — Hải Thụy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55; }
+  .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 60px; }
+  header.hero{ background:linear-gradient(135deg,var(--indigo),#7c3aed); color:#fff; border-radius:20px; padding:26px 24px; box-shadow:0 10px 30px rgba(79,70,229,.35); }
+  header.hero h1{ font-size:30px; font-weight:800; line-height:1.25; }
+  header.hero p{ opacity:.92; margin-top:6px; font-size:17px; }
+  .nameRow{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .nameRow input{ flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px; border-radius:12px; border:none; }
+  .scoreBar{ position:sticky; top:0; z-index:5; margin:16px 0; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:10px 16px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-weight:700; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+  .scoreBar .chip{ background:var(--bg); border-radius:999px; padding:4px 14px; }
+  section{ background:var(--card); border-radius:18px; padding:22px; margin:18px 0; box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  section h2{ font-size:24px; color:var(--indigo-d); margin-bottom:6px; }
+  section .sub{ color:var(--muted); font-size:16.5px; margin-bottom:14px; }
+  .fcard{ border:2px solid var(--line); border-left:8px solid var(--indigo); border-radius:14px; padding:16px 18px; margin:12px 0; background:#fbfbff; }
+  .fcard h3{ font-size:20px; color:var(--indigo-d); margin-bottom:6px; }
+  .fcard .formula{ font-weight:700; background:#eef2ff; border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-line; }
+  .fcard .ex{ color:#334155; margin:4px 0; }
+  .fcard .wrong{ color:var(--bad); text-decoration:line-through; }
+  .fcard .right{ color:var(--good); font-weight:700; }
+  .fcard .note{ color:var(--muted); font-size:16.5px; margin-top:6px; }
+  .blockLabel{ font-weight:800; color:var(--teal); margin:18px 0 4px; font-size:17px; text-transform:uppercase; letter-spacing:.4px; }
+  .q{ border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; }
+  .q .qtext{ font-weight:700; margin-bottom:10px; }
+  .opts{ display:grid; gap:8px; }
+  .opt{ text-align:left; font:inherit; font-size:18px; background:#f8fafc; border:2px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  .opt:hover{ border-color:var(--indigo); }
+  .opt.sel{ border-color:var(--indigo); background:#eef2ff; font-weight:700; }
+  .opt.correct{ border-color:var(--good); background:#f0fdf4; }
+  .opt.wrong{ border-color:var(--bad); background:#fef2f2; }
+  .opt:disabled{ cursor:default; opacity:.92; }
+  .qfoot{ margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button.btn{ font:inherit; font-weight:700; border:none; border-radius:10px; padding:9px 20px; cursor:pointer; background:var(--indigo); color:#fff; }
+  button.btn.teal{ background:var(--teal); } button.btn:disabled{ background:#cbd5e1; cursor:default; }
+  .explain{ display:none; margin-top:10px; background:#fffbeb; border:1.5px dashed #d97706; border-radius:10px; padding:10px 12px; font-size:17px; }
+  .explain.show{ display:block; }
+  .wrInput{ width:100%; font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; margin-top:8px; }
+  .model{ display:none; margin-top:8px; color:var(--good); font-weight:700; }
+  .model.show{ display:block; }
+  .passage{ background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:18px; margin-bottom:8px; }
+  .passage h3{ color:var(--indigo-d); margin-bottom:8px; }
+  .reportCard{ border:3px solid var(--indigo); border-radius:18px; padding:22px; background:#fbfbff; }
+  .reportCard h3{ text-align:center; color:var(--indigo-d); font-size:24px; }
+  .scoreRow{ display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1.5px dashed var(--line); font-weight:600; }
+  .scoreRow.total{ font-size:22px; color:var(--indigo-d); border-bottom:none; }
+  .remember{ background:#fef2f2; border:2px solid #fecaca; border-radius:14px; padding:14px 18px; margin-top:14px; }
+  .remember div{ margin:5px 0; font-weight:600; }
+  footer{ text-align:center; color:var(--muted); font-size:14.5px; margin-top:26px; }
+  #scrollBtn{ position:fixed; right:16px; bottom:16px; width:52px; height:52px; border-radius:50%; border:none; background:var(--indigo); color:#fff; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(79,70,229,.4); z-index:9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <div class="nameRow"><input id="stuName" type="text" placeholder="Họ và tên của em…"></div>
+  </header>
+
+  <div class="scoreBar">
+    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 0</span>
+    <span style="color:var(--muted);font-weight:600">Làm đúng ngay lần Check đầu tiên mới được điểm nhé!</span>
+  </div>
+
+  <section>
+    <h2>🔍 Phần 0 — Chẩn đoán nhanh</h2>
+    <p class="sub">5 câu kiểm tra nhanh để biết mình đang hổng chỗ nào. Phần này không tính vào điểm Grammar — cứ làm thật, sai cũng không sao!</p>
+    <div id="diagBox"></div>
+    <p class="sub" id="diagResult" style="font-weight:700;color:var(--indigo-d)"></p>
+  </section>
+
+  <section>
+    <h2>🃏 Phần 1 — Ôn từng điểm ngữ pháp</h2>
+    <p class="sub">Mỗi điểm ngữ pháp có: <b>thẻ lí thuyết → bài tập trắc nghiệm → viết lại câu</b>, học xong điểm nào luyện ngay điểm đó cho chắc.</p>
+    <div id="blockBox"></div>
+  </section>
+
+  <section>
+    <h2>🎯 Phần 2 — Dạng đề Tuyển sinh 10</h2>
+    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu tổng hợp. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
+    <div id="ts10Box"></div>
+    <div id="ts10wrBox"></div>
+  </section>
+
+  <section>
+    <h2>🔧 Phần 3 — Sửa lỗi sai</h2>
+    <p class="sub">Mỗi câu dưới đây có MỘT lỗi ngữ pháp. Chọn phiên bản đã sửa đúng hoàn toàn.</p>
+    <div id="fixBox"></div>
+  </section>
+
+  <section>
+    <h2>📖 Phần 4 — Đọc hiểu</h2>
+    <p class="sub">Bài đọc này dùng chính các điểm ngữ pháp và từ vựng vừa ôn. Đọc kĩ rồi trả lời câu hỏi.</p>
+    <div class="passage"><h3 id="rdTitle"></h3><div id="rdText"></div></div>
+    <div id="rdBox"></div>
+  </section>
+
+  <section>
+    <h2>🌀 Phần 5 — Mini-test tổng hợp</h2>
+    <p class="sub">10 câu trộn tất cả các điểm đã ôn. Cố gắng làm đúng ngay lần đầu!</p>
+    <div id="miniBox"></div>
+  </section>
+
+  <section>
+    <h2>🏅 Report Card</h2>
+    <p class="sub">Làm xong hết các phần, bấm nút để xem thẻ báo cáo rồi chụp màn hình gửi cho cô nhé.</p>
+    <button class="btn teal" onclick="buildReport()">Xem thẻ báo cáo</button>
+    <div class="reportCard" id="reportCard" style="display:none;margin-top:16px">
+      <h3>🌟 GRAMMAR REPORT 🌟</h3>
+      <div style="text-align:center;font-weight:700;margin:6px 0" id="rpName"></div>
+      <div class="scoreRow"><span>🔍 Chẩn đoán (không tính điểm)</span><span id="rpDiag"></span></div>
+      <div class="scoreRow"><span>✏️ Luyện trắc nghiệm theo điểm</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✍️ Viết lại câu theo điểm</span><span id="rpBwr"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — trắc nghiệm</span><span id="rpTs"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — viết lại câu</span><span id="rpWr"></span></div>
+      <div class="scoreRow"><span>🔧 Sửa lỗi sai</span><span id="rpFix"></span></div>
+      <div class="scoreRow"><span>📖 Đọc hiểu</span><span id="rpRd"></span></div>
+      <div class="scoreRow"><span>🌀 Mini-test tổng hợp</span><span id="rpMini"></span></div>
+      <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
+      <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
+      <div class="remember" id="rpRemember"></div>
+    </div>
+  </section>
+
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</div>
+<button id="scrollBtn" title="Cuộn xuống">⬇</button>
+
+<script>
+const DATA = {"blockWr": {"comptong": [{"accept": ["ha long bay is the most beautiful place in viet nam"], "cue": "No place in Viet Nam is more beautiful than Ha Long Bay. (Rewrite the sentence using 'the most beautiful')", "e": "'No place... more... than' nghĩa là nơi đó đẹp nhất: the most beautiful + in + phạm vi.", "model": "Ha Long Bay is the most beautiful place in Viet Nam."}], "perfvpast": [{"accept": ["i have just bought this souvenir"], "cue": "I bought this souvenir yesterday. (Rewrite the sentence in the present perfect, using 'just')", "e": "'Just' (vừa mới) đi với hiện tại hoàn thành: have just bought; phải bỏ mốc 'yesterday'.", "model": "I have just bought this souvenir."}], "phrasal5": [{"accept": ["we set off very early to catch the bus"], "cue": "We left home very early to catch the bus. (Rewrite the sentence using 'set off')", "e": "'Leave' (khởi hành) = set off; quá khứ của set vẫn là set.", "model": "We set off very early to catch the bus."}, {"accept": ["i am looking forward to visiting ha long bay next month"], "cue": "I really want to visit Ha Long Bay next month. I am excited. (Rewrite the sentence using 'look forward to')", "e": "Sau 'look forward to' phải dùng V-ing: to visiting, không dùng to visit.", "model": "I am looking forward to visiting Ha Long Bay next month."}], "presperf": [{"accept": ["i have never eaten this dish before"], "cue": "This is the first time I have eaten this dish. (Rewrite the sentence beginning with 'I have never...')", "e": "'This is the first time...' = I have never + V3 + before.", "model": "I have never eaten this dish before."}, {"accept": ["she has worked at the travel agency since 2020"], "cue": "She started working at the travel agency in 2020. She still works there now. (Rewrite the sentence using 'since 2020')", "e": "Việc bắt đầu trong quá khứ và kéo dài tới nay → hiện tại hoàn thành + since + mốc thời gian.", "model": "She has worked at the travel agency since 2020."}]}, "cards": [{"ex": ["I have visited Da Lat twice.", "She has just finished packing her bag."], "formula": "S + have/has + V3 · ever = đã từng (câu hỏi) · never = chưa bao giờ · just = vừa mới · already = đã rồi (câu khẳng định) · yet = chưa (câu phủ định/câu hỏi, để cuối câu) · for + khoảng thời gian (for two years) · since + mốc thời gian (since 2020)", "key": "presperf", "note": "Hiện tại hoàn thành KHÔNG đi với thời gian đã kết thúc (yesterday, last year, in 2019) — thấy các từ đó là dùng quá khứ đơn.", "right": "I saw him yesterday.", "title": "Present perfect — Hiện tại hoàn thành", "wrong": "I have seen him yesterday."}, {"ex": ["We visited Ha Long Bay in 2023.", "We have never visited Ha Long Bay."], "formula": "Quá khứ đơn: việc đã xong, biết rõ thời gian (yesterday, last week, in 2022) → V2 · Hiện tại hoàn thành: trải nghiệm / kết quả còn liên quan đến hiện tại, chưa rõ thời gian (ever, never, just, already, yet, for, since) → have/has + V3", "key": "perfvpast", "note": "Mẹo: có mốc thời gian 'đã đóng khung' (yesterday, ago, last...) → quá khứ đơn; nói về trải nghiệm hay kết quả còn ảnh hưởng đến nay → hiện tại hoàn thành.", "right": "I lost my passport yesterday.", "title": "Present perfect vs Past simple", "wrong": "I have lost my passport yesterday."}, {"ex": ["We set off early in the morning.", "I ran into an old friend at the airport."], "formula": "set off = khởi hành · check in = làm thủ tục (sân bay/khách sạn) · get on = lên (tàu/xe/máy bay) · take off = cất cánh · look forward to = mong chờ · pick up = đón, nhặt lên · drop off = đưa ai tới nơi rồi đi · run into = tình cờ gặp", "key": "phrasal5", "note": "'Look forward to' + V-ing (to ở đây là giới từ, không phải to-infinitive). 'Take off' không có tân ngữ: The plane took off.", "right": "I look forward to seeing you.", "title": "Phrasal verbs — Unit 5 (trải nghiệm & du lịch)", "wrong": "I look forward to see you."}, {"ex": ["This is the most exciting trip I have ever taken.", "The more you travel, the more you learn."], "formula": "So sánh hơn: adj-er / more + adj + than · So sánh nhất: the + adj-est / the most + adj · So sánh bằng: as + adj + as · So sánh kép: The + so sánh hơn, the + so sánh hơn (càng... càng...) · Bất quy tắc: good → better → the best; bad → worse → the worst", "key": "comptong", "note": "Thấy 'than' → so sánh hơn; thấy 'the ... in/of' → so sánh nhất phải có 'the'. Không bao giờ dùng cả 'more' + '-er' hoặc 'most' + '-est' cùng lúc.", "right": "She is the tallest girl in class.", "title": "Comparisons — Tổng hợp (hơn / nhất / bằng / kép)", "wrong": "She is the most tallest girl in class."}], "diag": [{"a": 1, "e": "'Never' + trải nghiệm → hiện tại hoàn thành; chủ ngữ 'I' đi với have.", "o": ["has", "have", "am", "did"], "q": "I ___ never eaten snails before."}, {"a": 2, "e": "Có mốc thời gian 'in 2022' đã kết thúc → quá khứ đơn: travelled.", "o": ["have travelled", "travel", "travelled", "travelling"], "q": "We ___ to Sapa in 2022 and stayed there for three days."}, {"a": 3, "e": "'Take off' = cất cánh (máy bay rời đường băng).", "o": ["set off", "checked in", "dropped off", "took off"], "q": "Our plane ___ at 6 a.m., so we arrived at the airport very early."}, {"a": 0, "e": "So sánh nhất phải có 'the' đứng trước: the most memorable.", "o": ["the most memorable", "more memorable", "most memorable", "as memorable"], "q": "Of all the trips, the trip to Ha Long Bay was ___ one."}, {"a": 1, "e": "'Since' + mốc thời gian (2019); 'for' phải đi với khoảng thời gian.", "o": ["for", "since", "from", "ago"], "q": "He has lived in this town ___ 2019."}], "fix": [{"a": 1, "e": "Lỗi: V3 của 'see' là 'seen', không phải 'saw' (saw là V2). Đúng: have seen.", "o": ["I have saw this film before.", "I have seen this film before.", "I has seen this film before.", "I have see this film before."], "q": "Choose the CORRECT sentence."}, {"a": 2, "e": "Lỗi: 'last month' là thời gian đã kết thúc → quá khứ đơn: visited.", "o": ["She has visited Hue last month.", "She visits Hue last month.", "She visited Hue last month.", "She has visit Hue last month."], "q": "Choose the CORRECT sentence."}, {"a": 1, "e": "Lỗi: sau 'look forward to' phải dùng V-ing. Đúng: to meeting.", "o": ["I look forward to meet you.", "I look forward to meeting you.", "I look forward meeting you.", "I am look forward to meeting you."], "q": "Choose the CORRECT sentence."}, {"a": 3, "e": "Lỗi: không dùng 'most' + '-est' cùng lúc. Đúng: the fastest.", "o": ["He is the most fastest runner in the class.", "He is the faster runner in the class.", "He is more fastest runner in the class.", "He is the fastest runner in the class."], "q": "Choose the CORRECT sentence."}, {"a": 0, "e": "Lỗi: 'yet' dùng trong câu phủ định/câu hỏi; 'already' để cho câu khẳng định. Đúng: hasn't called ... yet.", "o": ["He hasn't called me yet.", "He hasn't called me already.", "He doesn't called me yet.", "He not has called me yet."], "q": "Choose the CORRECT sentence."}], "guided": [{"a": 1, "e": "Chủ ngữ 'she' → has + V3; 'already' là dấu hiệu của hiện tại hoàn thành.", "o": ["have", "has", "is", "did"], "q": "She ___ already visited three countries this year.", "rule": "presperf"}, {"a": 2, "e": "'Ever' trong câu hỏi về trải nghiệm → Have you ever + V3?", "o": ["Has", "Do", "Have", "Did"], "q": "___ you ever ridden a cable car?", "rule": "presperf"}, {"a": 0, "e": "'For' + khoảng thời gian (ten years); 'since' phải đi với mốc thời gian.", "o": ["for", "since", "ago", "from"], "q": "We have lived in this city ___ ten years.", "rule": "presperf"}, {"a": 3, "e": "'Last summer' là thời gian đã kết thúc → quá khứ đơn: broke.", "o": ["has broken", "breaks", "have broken", "broke"], "q": "He ___ his leg during the trip last summer.", "rule": "perfvpast"}, {"a": 0, "e": "Kết quả còn ở hiện tại (camera không còn trong túi) → hiện tại hoàn thành: has taken.", "o": ["has taken", "took", "take", "takes"], "q": "Look! Somebody ___ my camera! It isn't in my bag.", "rule": "perfvpast"}, {"a": 2, "e": "Có mốc 'in 2021' → quá khứ đơn: stayed.", "o": ["stay", "has stayed", "stayed", "have stayed"], "q": "They ___ in a homestay when they visited Da Lat in 2021.", "rule": "perfvpast"}, {"a": 3, "e": "'Set off' = khởi hành, lên đường sớm để kịp chuyến tàu.", "o": ["check in", "take off", "run into", "set off"], "q": "We need to ___ early tomorrow to catch the first train.", "rule": "phrasal5"}, {"a": 0, "e": "'Check in' = làm thủ tục tại sân bay trước giờ bay.", "o": ["check in", "get on", "drop off", "look forward to"], "q": "Passengers should ___ at the airport two hours before the flight.", "rule": "phrasal5"}, {"a": 1, "e": "'Run into' = tình cờ gặp ai đó, không hẹn trước.", "o": ["picked up", "ran into", "got on", "set off"], "q": "I ___ my old teacher at the market yesterday. What a surprise!", "rule": "phrasal5"}, {"a": 2, "e": "Có 'than' → so sánh hơn; 'comfortable' là tính từ dài → more comfortable.", "o": ["comfortabler", "the most comfortable", "more comfortable", "most comfortable"], "q": "This hotel is ___ than the one we stayed in last year.", "rule": "comptong"}, {"a": 3, "e": "Cấu trúc 'one of the + so sánh nhất': the most beautiful.", "o": ["beautiful", "more beautiful", "as beautiful", "the most beautiful"], "q": "The beach in Quy Nhon is one of ___ beaches in Viet Nam.", "rule": "comptong"}, {"a": 1, "e": "So sánh kép: The more..., the more... → 'the more fluent'.", "o": ["the most fluent", "the more fluent", "more fluent", "the fluentest"], "q": "The more you practise English, ___ you will become.", "rule": "comptong"}], "mini": [{"a": 0, "e": "know + how + to V → how to get.", "o": ["how to get", "how get", "to how get", "how getting"], "q": "Do you know ___ to the airport from here?"}, {"a": 1, "e": "'Pass down' = truyền lại qua nhiều thế hệ.", "o": ["run out of", "passed down", "cut down on", "looked around"], "q": "The artisans have ___ this craft from generation to generation."}, {"a": 2, "e": "Có 'than' → so sánh hơn; 'quiet' là tính từ ngắn → quieter.", "o": ["quietest", "more quiet", "quieter", "most quiet"], "q": "Travelling in winter is ___ than in summer because there are fewer tourists."}, {"a": 3, "e": "'Just' (vừa mới) + chủ ngữ 'she' → has + V3: has finished.", "o": ["did", "is", "have", "has"], "q": "She ___ just finished packing her suitcase."}, {"a": 2, "e": "'Get on' = lên (xe buýt, tàu).", "o": ["set off", "took off", "got on", "checked in"], "q": "We ___ the bus at the station and found our seats quickly."}, {"a": 1, "e": "Điều kiện loại 1: If + hiện tại đơn, will + V → will cancel.", "o": ["would cancel", "will cancel", "cancel yesterday", "would have cancel"], "q": "If it rains tomorrow, we ___ the trip."}, {"a": 1, "e": "'Wish' ở hiện tại dùng quá khứ đơn: I wish I could...", "o": ["can", "could", "will", "am"], "q": "I wish I ___ speak English fluently."}, {"a": 2, "e": "Hành động đang diễn ra trong quá khứ bị cắt ngang → quá khứ tiếp diễn: were walking.", "o": ["walk", "walked", "were walking", "have walked"], "q": "While we ___ through the old town, it started to rain."}, {"a": 3, "e": "'Listen!' → hành động đang diễn ra → hiện tại tiếp diễn: is telling.", "o": ["tells", "tell", "told", "is telling"], "q": "Listen! The tour guide ___ the legend of the cave."}, {"a": 0, "e": "'Yet' trong câu phủ định → hiện tại hoàn thành: hasn't finished.", "o": ["hasn't finished", "didn't finishes", "not finished", "hasn't finish"], "q": "He ___ his homework yet."}], "reading": {"qs": [{"a": 0, "e": "Toàn bài kể về chuyến đi đầu tiên của Lan tới vịnh Hạ Long và ý nghĩa của chuyến đi với bạn ấy.", "o": ["A girl's first trip to Ha Long Bay and what it meant to her", "How to book a cheap tour to Ha Long Bay", "The history and legends of Ha Long Bay", "Why schools should organise more tours for students"], "q": "What is the passage mainly about?"}, {"a": 2, "e": "Trong bài: 'On the last day, I ran into my primary school teacher on another boat.'", "o": ["In the evening of the first day", "The next morning", "On the last day", "On the way home"], "q": "When did Lan meet her primary school teacher?"}, {"a": 2, "e": "Lan GIỮ lại ảnh trong một cuốn album đặc biệt ('I have kept all the photos in a special album'), không hề vứt đi.", "o": ["Lan had dreamed of seeing the sea for a long time.", "The students explored the famous islands by boat.", "Lan threw away all her photos after the trip.", "Lan wants to visit Ha Long Bay again one day."], "q": "Which of the following is NOT true according to the passage?"}, {"a": 3, "e": "'Set off' = khởi hành, bắt đầu chuyến đi (start a journey).", "o": ["took photos", "came back", "checked in", "started the journey"], "q": "The phrase 'set off' in the passage is closest in meaning to ______."}, {"a": 1, "e": "'That' thay cho tình huống ở câu trước: gia đình Lan chưa từng có đủ tiền cho một chuyến đi xa — điều đó đã thay đổi vào mùa xuân năm ngoái.", "o": ["the sea", "Lan's situation: her family had never had enough money for a long trip", "the school tour", "the whole journey"], "q": "The word 'That' in 'That changed last spring' refers to ______."}], "text": "My name is Lan, and I come from a small town in the mountains. I have always dreamed of seeing the sea, but my family has never had enough money for a long trip. That changed last spring, when my school organised a three-day tour to Ha Long Bay. We set off very early in the morning, and I looked out of the bus window for the whole journey.<br><br>When we arrived, the bay was more beautiful than in any photo I had seen. First, we checked in at a small hotel near the beach, and then we got on a boat to explore the famous islands. The guide told us interesting stories about the caves while we were sailing. In the afternoon, I picked up some smooth shells on the beach and took photos of everything.<br><br>On the last day, I ran into my primary school teacher on another boat — what a surprise! It was the most wonderful trip I have ever taken. I have kept all the photos in a special album, and I often look at them when I miss the sea. The trip has taught me that the world is much bigger and more exciting than I imagined. I look forward to coming back one day.", "title": "My First Trip to Ha Long Bay"}, "remember3": ["⚠️ Hiện tại hoàn thành (have/has + V3) KHÔNG đi với yesterday / last year / in 2019 — thấy mốc thời gian đã kết thúc là chuyển sang quá khứ đơn ngay.", "⚠️ 'Look forward to' + V-ing (to meeting, to visiting) — 'to' ở đây là giới từ, không phải to + động từ nguyên mẫu.", "⚠️ So sánh nhất phải có 'the' (the most beautiful, the highest) và không dùng hai dấu hiệu cùng lúc: không viết 'the most tallest' hay 'more cheaper'."], "subtitle": "Present perfect · Present perfect vs Past simple · Phrasal verbs du lịch · So sánh tổng hợp", "title": "Grammar Rescue 5 — Our Experiences", "ts10mcq": [{"a": 0, "e": "Trải nghiệm 'chưa bao giờ' → has never + V3 (stayed).", "o": ["has never stayed", "never stays", "never stayed yesterday", "has never stay"], "q": "My brother ___ in a five-star hotel before."}, {"a": 2, "e": "Hỏi về việc đã xong trong quá khứ → Did + động từ nguyên mẫu (go).", "o": ["has", "have", "did", "does"], "q": "When ___ your family go to Nha Trang?"}, {"a": 3, "e": "'Pick up' = nhặt lên (ở đây là nhặt rác, giữ bãi biển sạch).", "o": ["set off", "take off", "check in", "pick up"], "q": "Please ___ your litter and keep the beach clean."}, {"a": 0, "e": "Có 'than' → so sánh hơn; 'safe' là tính từ ngắn → safer, không viết 'more safer'.", "o": ["safer", "safest", "the safest", "more safer"], "q": "Travelling by train is ___ than travelling by bus."}, {"a": 1, "e": "So sánh nhất với phạm vi 'in Viet Nam' → the highest.", "o": ["higher", "the highest", "most high", "as high"], "q": "Mount Fansipan is ___ mountain in Viet Nam."}, {"a": 3, "e": "Hậu quả còn ở hiện tại (bây giờ không đi được) → hiện tại hoàn thành: has lost.", "o": ["loses", "lost", "is lose", "has lost"], "q": "She ___ her passport, so she can't travel abroad now."}], "ts10wr": [{"accept": ["i havent travelled abroad since 2019"], "cue": "The last time I travelled abroad was in 2019. (Rewrite beginning with 'I haven't...')", "e": "'The last time... was in 2019' = I haven't + V3 + since 2019.", "model": "I haven't travelled abroad since 2019."}, {"accept": ["my father dropped me off at the station"], "cue": "My father took me to the station and then left. (Rewrite the sentence using 'drop off')", "e": "'Drop off' = đưa ai tới nơi rồi đi; quá khứ của drop là dropped.", "model": "My father dropped me off at the station."}, {"accept": ["this tour is the cheapest of the three"], "cue": "This tour is cheaper than the other two tours. (Rewrite the sentence using 'the cheapest')", "e": "Rẻ hơn cả hai tour còn lại = rẻ nhất trong ba: the cheapest of the three.", "model": "This tour is the cheapest of the three."}, {"accept": ["she has already finished her homework"], "cue": "She finished her homework an hour ago. (Rewrite with 'already' — present perfect)", "e": "Bỏ mốc thời gian 'an hour ago', dùng has already + V3 (finished).", "model": "She has already finished her homework."}]};
+const state = { diag:{score:0,done:0}, guided:{score:0}, bwr:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, rd:{score:0}, mini:{score:0} };
+const BWR_TOTAL = Object.values(DATA.blockWr).reduce(function(n, arr){ return n + arr.length; }, 0);
+const TOTAL = DATA.guided.length + BWR_TOTAL + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.reading.qs.length + DATA.mini.length;
+
+document.getElementById('hTitle').textContent = '🛟 ' + DATA.title;
+document.getElementById('hSub').textContent = DATA.subtitle;
+document.getElementById('rdTitle').textContent = DATA.reading.title;
+document.getElementById('rdText').innerHTML = DATA.reading.text;
+
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function totalScore(){ return state.guided.score + state.bwr.score + state.ts.score + state.wr.score + state.fix.score + state.rd.score + state.mini.score; }
+function updTotal(){ document.getElementById('totalChip').textContent = totalScore() + ' / ' + TOTAL; }
+
+function makeMCQ(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  let html = '<div class="qtext">' + numLabel + '. ' + it.q + '</div><div class="opts">';
+  it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
+  html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div><div class="explain"></div>';
+  div.innerHTML = html;
+  let sel = -1, checked = false;
+  const optBtns = div.querySelectorAll('.opt');
+  optBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(checked) return;
+      sel = parseInt(b.dataset.j, 10);
+      optBtns.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    if(sel < 0){ alert('Chọn một đáp án trước đã nhé!'); return; }
+    checked = true;
+    const ok = sel === it.a;
+    if(ok) state[secKey].score++;
+    optBtns.forEach(function(b, j){
+      b.disabled = true;
+      if(j === it.a) b.classList.add('correct');
+      else if(j === sel) b.classList.add('wrong');
+    });
+    const ex = div.querySelector('.explain');
+    ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
+    ex.classList.add('show');
+    this.disabled = true;
+    if(secKey === 'diag'){
+      state.diag.done++;
+      if(state.diag.done === DATA.diag.length){
+        document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
+      }
+    }
+    updTotal();
+  });
+  return div;
+}
+
+function makeWriting(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  div.innerHTML = '<div class="qtext">' + numLabel + '. ' + it.cue + '</div>' +
+    '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
+    '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
+    '<div class="model"></div><div class="explain"></div>';
+  let checked = false;
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    const v = norm(div.querySelector('.wrInput').value);
+    if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
+    checked = true;
+    const ok = it.accept.map(norm).indexOf(v) >= 0;
+    if(ok) state[secKey].score++;
+    const m = div.querySelector('.model');
+    m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
+    m.classList.add('show');
+    const ex = div.querySelector('.explain');
+    ex.textContent = it.e; ex.classList.add('show');
+    this.disabled = true;
+    div.querySelector('.wrInput').disabled = true;
+    updTotal();
+  });
+  return div;
+}
+
+function renderBlocks(){
+  const box = document.getElementById('blockBox');
+  DATA.cards.forEach(function(c, ci){
+    const fc = document.createElement('div'); fc.className = 'fcard';
+    let html = '<h3>Thẻ ' + (ci+1) + ' — ' + c.title + '</h3><div class="formula">' + c.formula + '</div>';
+    c.ex.forEach(function(e){ html += '<div class="ex">✅ ' + e + '</div>'; });
+    html += '<div class="ex"><span class="wrong">✗ ' + c.wrong + '</span> → <span class="right">✓ ' + c.right + '</span></div>';
+    html += '<div class="note">💡 ' + c.note + '</div>';
+    fc.innerHTML = html;
+    box.appendChild(fc);
+    const key = c.key;
+    const gItems = DATA.guided.filter(function(q){ return q.rule === key; });
+    if(gItems.length){
+      const lab = document.createElement('div'); lab.className = 'blockLabel';
+      lab.textContent = '✏️ Luyện ngay — ' + c.title;
+      box.appendChild(lab);
+      gItems.forEach(function(it, i){ box.appendChild(makeMCQ(it, 'guided', i+1)); });
+    }
+    const wItems = (DATA.blockWr && DATA.blockWr[key]) || [];
+    if(wItems.length){
+      const lab2 = document.createElement('div'); lab2.className = 'blockLabel';
+      lab2.textContent = '✍️ Viết lại câu — ' + c.title;
+      box.appendChild(lab2);
+      wItems.forEach(function(it, i){ box.appendChild(makeWriting(it, 'bwr', i+1)); });
+    }
+  });
+}
+
+function renderInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeMCQ(it, secKey, i+1)); });
+}
+function renderWritingInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeWriting(it, secKey, i+1)); });
+}
+
+function buildReport(){
+  const name = document.getElementById('stuName').value.trim() || 'Hải Thụy';
+  document.getElementById('rpName').textContent = name;
+  document.getElementById('rpDiag').textContent = state.diag.score + ' / ' + DATA.diag.length;
+  document.getElementById('rpGuided').textContent = state.guided.score + ' / ' + DATA.guided.length;
+  document.getElementById('rpBwr').textContent = state.bwr.score + ' / ' + BWR_TOTAL;
+  document.getElementById('rpTs').textContent = state.ts.score + ' / ' + DATA.ts10mcq.length;
+  document.getElementById('rpWr').textContent = state.wr.score + ' / ' + DATA.ts10wr.length;
+  document.getElementById('rpFix').textContent = state.fix.score + ' / ' + DATA.fix.length;
+  document.getElementById('rpRd').textContent = state.rd.score + ' / ' + DATA.reading.qs.length;
+  document.getElementById('rpMini').textContent = state.mini.score + ' / ' + DATA.mini.length;
+  const t = totalScore();
+  document.getElementById('rpTotal').textContent = t + ' / ' + TOTAL;
+  const pct = t / TOTAL;
+  document.getElementById('rpMsg').textContent = pct >= 0.85 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (pct >= 0.65 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (pct >= 0.45 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại từng thẻ lí thuyết và làm lại từng phần nhé 🛟'));
+  document.getElementById('rpRemember').innerHTML = '<div style="font-weight:800;color:var(--bad)">3 LỖI CẦN NHỚ CỦA BÀI NÀY:</div>' + DATA.remember3.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  document.getElementById('reportCard').style.display = 'block';
+}
+
+renderInto('diagBox', DATA.diag, 'diag');
+renderBlocks();
+renderInto('ts10Box', DATA.ts10mcq, 'ts');
+renderWritingInto('ts10wrBox', DATA.ts10wr, 'wr');
+renderInto('fixBox', DATA.fix, 'fix');
+renderInto('rdBox', DATA.reading.qs, 'rd');
+renderInto('miniBox', DATA.mini, 'mini');
+updTotal();
+
+const sb = document.getElementById('scrollBtn');
+function updScrollBtn(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  sb.textContent = atBottom ? '⬆' : '⬇';
+}
+sb.addEventListener('click', function(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  window.scrollTo({ top: atBottom ? 0 : document.body.scrollHeight, behavior:'smooth' });
+});
+window.addEventListener('scroll', updScrollBtn);
+</script>
+</body>
+</html>
