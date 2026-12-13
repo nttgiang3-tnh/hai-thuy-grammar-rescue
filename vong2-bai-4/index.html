@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Rescue — Hải Thụy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55; }
+  .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 60px; }
+  header.hero{ background:linear-gradient(135deg,var(--indigo),#7c3aed); color:#fff; border-radius:20px; padding:26px 24px; box-shadow:0 10px 30px rgba(79,70,229,.35); }
+  header.hero h1{ font-size:30px; font-weight:800; line-height:1.25; }
+  header.hero p{ opacity:.92; margin-top:6px; font-size:17px; }
+  .nameRow{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .nameRow input{ flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px; border-radius:12px; border:none; }
+  .scoreBar{ position:sticky; top:0; z-index:5; margin:16px 0; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:10px 16px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-weight:700; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+  .scoreBar .chip{ background:var(--bg); border-radius:999px; padding:4px 14px; }
+  section{ background:var(--card); border-radius:18px; padding:22px; margin:18px 0; box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  section h2{ font-size:24px; color:var(--indigo-d); margin-bottom:6px; }
+  section .sub{ color:var(--muted); font-size:16.5px; margin-bottom:14px; }
+  .fcard{ border:2px solid var(--line); border-left:8px solid var(--indigo); border-radius:14px; padding:16px 18px; margin:12px 0; background:#fbfbff; }
+  .fcard h3{ font-size:20px; color:var(--indigo-d); margin-bottom:6px; }
+  .fcard .formula{ font-weight:700; background:#eef2ff; border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-line; }
+  .fcard .ex{ color:#334155; margin:4px 0; }
+  .fcard .wrong{ color:var(--bad); text-decoration:line-through; }
+  .fcard .right{ color:var(--good); font-weight:700; }
+  .fcard .note{ color:var(--muted); font-size:16.5px; margin-top:6px; }
+  .gtableWrap{ overflow-x:auto; margin:12px 0; }
+  .gtableCap{ font-weight:800; color:var(--indigo-d); font-size:17.5px; margin-bottom:6px; }
+  table.gtable{ width:100%; border-collapse:collapse; background:#fff; font-size:16.5px; line-height:1.5; }
+  table.gtable th{ background:var(--indigo); color:#fff; text-align:left; padding:9px 12px; font-size:16.5px; }
+  table.gtable td{ border:1.5px solid var(--line); padding:9px 12px; vertical-align:top; }
+  table.gtable tr:nth-child(even) td{ background:#f5f7ff; }
+  table.gtable td b{ color:var(--indigo-d); }
+  .blockLabel{ font-weight:800; color:var(--teal); margin:18px 0 4px; font-size:17px; text-transform:uppercase; letter-spacing:.4px; }
+  .q{ border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; }
+  .q .qtext{ font-weight:700; margin-bottom:10px; }
+  .opts{ display:grid; gap:8px; }
+  .opt{ text-align:left; font:inherit; font-size:18px; background:#f8fafc; border:2px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  .opt:hover{ border-color:var(--indigo); }
+  .opt.sel{ border-color:var(--indigo); background:#eef2ff; font-weight:700; }
+  .opt.correct{ border-color:var(--good); background:#f0fdf4; }
+  .opt.wrong{ border-color:var(--bad); background:#fef2f2; }
+  .opt:disabled{ cursor:default; opacity:.92; }
+  .qfoot{ margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button.btn{ font:inherit; font-weight:700; border:none; border-radius:10px; padding:9px 20px; cursor:pointer; background:var(--indigo); color:#fff; }
+  button.btn.teal{ background:var(--teal); } button.btn:disabled{ background:#cbd5e1; cursor:default; }
+  .explain{ display:none; margin-top:10px; background:#fffbeb; border:1.5px dashed #d97706; border-radius:10px; padding:10px 12px; font-size:17px; }
+  .explain.show{ display:block; }
+  .wrInput{ width:100%; font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; margin-top:8px; }
+  .model{ display:none; margin-top:8px; color:var(--good); font-weight:700; }
+  .model.show{ display:block; }
+  .passage{ background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:18px; margin-bottom:8px; }
+  .passage h3{ color:var(--indigo-d); margin-bottom:8px; }
+  .reportCard{ border:3px solid var(--indigo); border-radius:18px; padding:22px; background:#fbfbff; }
+  .reportCard h3{ text-align:center; color:var(--indigo-d); font-size:24px; }
+  .scoreRow{ display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1.5px dashed var(--line); font-weight:600; }
+  .scoreRow.total{ font-size:22px; color:var(--indigo-d); border-bottom:none; }
+  .remember{ background:#fef2f2; border:2px solid #fecaca; border-radius:14px; padding:14px 18px; margin-top:14px; }
+  .remember div{ margin:5px 0; font-weight:600; }
+  footer{ text-align:center; color:var(--muted); font-size:14.5px; margin-top:26px; }
+  #scrollBtn{ position:fixed; right:16px; bottom:16px; width:52px; height:52px; border-radius:50%; border:none; background:var(--indigo); color:#fff; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(79,70,229,.4); z-index:9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <div class="nameRow"><input id="stuName" type="text" placeholder="Họ và tên của em…"></div>
+  </header>
+
+  <div class="scoreBar">
+    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 0</span>
+    <span style="color:var(--muted);font-weight:600">Làm đúng ngay lần Check đầu tiên mới được điểm nhé!</span>
+  </div>
+
+  <section>
+    <h2>🔍 Phần 0 — Chẩn đoán nhanh</h2>
+    <p class="sub">5 câu kiểm tra nhanh để biết mình đang hổng chỗ nào. Phần này không tính vào điểm Grammar — cứ làm thật, sai cũng không sao!</p>
+    <div id="diagBox"></div>
+    <p class="sub" id="diagResult" style="font-weight:700;color:var(--indigo-d)"></p>
+  </section>
+
+  <section>
+    <h2>🃏 Phần 1 — Ôn từng điểm ngữ pháp</h2>
+    <p class="sub">Mỗi điểm ngữ pháp có: <b>thẻ lí thuyết → bài tập trắc nghiệm → viết lại câu</b>, học xong điểm nào luyện ngay điểm đó cho chắc.</p>
+    <div id="blockBox"></div>
+  </section>
+
+  <section>
+    <h2>🎯 Phần 2 — Dạng đề Tuyển sinh 10</h2>
+    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu tổng hợp. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
+    <div id="ts10Box"></div>
+    <div id="ts10wrBox"></div>
+  </section>
+
+  <section>
+    <h2>🔧 Phần 3 — Sửa lỗi sai</h2>
+    <p class="sub">Mỗi câu dưới đây có MỘT lỗi ngữ pháp. Chọn phiên bản đã sửa đúng hoàn toàn.</p>
+    <div id="fixBox"></div>
+  </section>
+
+  <section>
+    <h2>📖 Phần 4 — Đọc hiểu</h2>
+    <p class="sub">Bài đọc này dùng chính các điểm ngữ pháp và từ vựng vừa ôn. Đọc kĩ rồi trả lời câu hỏi.</p>
+    <div class="passage"><h3 id="rdTitle"></h3><div id="rdText"></div></div>
+    <div id="rdBox"></div>
+  </section>
+
+  <section>
+    <h2>🌀 Phần 5 — Mini-test tổng hợp</h2>
+    <p class="sub">10 câu trộn tất cả các điểm đã ôn. Cố gắng làm đúng ngay lần đầu!</p>
+    <div id="miniBox"></div>
+  </section>
+
+  <section>
+    <h2>🏅 Report Card</h2>
+    <p class="sub">Làm xong hết các phần, bấm nút để xem thẻ báo cáo rồi chụp màn hình gửi cho cô nhé.</p>
+    <button class="btn teal" onclick="buildReport()">Xem thẻ báo cáo</button>
+    <div class="reportCard" id="reportCard" style="display:none;margin-top:16px">
+      <h3>🌟 GRAMMAR REPORT 🌟</h3>
+      <div style="text-align:center;font-weight:700;margin:6px 0" id="rpName"></div>
+      <div class="scoreRow"><span>🔍 Chẩn đoán (không tính điểm)</span><span id="rpDiag"></span></div>
+      <div class="scoreRow"><span>✏️ Luyện trắc nghiệm theo điểm</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✍️ Viết lại câu theo điểm</span><span id="rpBwr"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — trắc nghiệm</span><span id="rpTs"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — viết lại câu</span><span id="rpWr"></span></div>
+      <div class="scoreRow"><span>🔧 Sửa lỗi sai</span><span id="rpFix"></span></div>
+      <div class="scoreRow"><span>📖 Đọc hiểu</span><span id="rpRd"></span></div>
+      <div class="scoreRow"><span>🌀 Mini-test tổng hợp</span><span id="rpMini"></span></div>
+      <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
+      <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
+      <div class="remember" id="rpRemember"></div>
+    </div>
+  </section>
+
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</div>
+<button id="scrollBtn" title="Cuộn xuống">⬇</button>
+
+<script>
+const DATA = {"blockWr": {"pastcont": [{"accept": ["i was reading a book when the telephone rang"], "cue": "I was reading a book. The telephone rang. (Combine the sentences with 'when')", "e": "Hành động dài đang diễn ra (was reading) bị cắt ngang bởi hành động ngắn (rang) → dùng 'when'.", "model": "I was reading a book when the telephone rang."}, {"accept": ["while my father was repairing the bicycle my sister was cooking lunch"], "cue": "My sister cooked lunch. My father repaired the bicycle at the same time. (Combine the sentences with 'while')", "e": "Hai hành động dài diễn ra song song trong quá khứ → cả hai dùng quá khứ tiếp diễn, nối bằng 'while'.", "model": "While my father was repairing the bicycle, my sister was cooking lunch."}], "phrasal4": [{"accept": ["grandpa set up his own repair shop in 1985"], "cue": "Grandpa started his own repair shop in 1985. (Rewrite the sentence using 'set up')", "e": "'Set up' = thành lập, lập nên; quá khứ của set vẫn là set.", "model": "Grandpa set up his own repair shop in 1985."}], "usedto": [{"accept": ["my grandfather used to go fishing in the river"], "cue": "In the past, my grandfather often went fishing in the river. He doesn't go fishing now. (Rewrite the sentence using 'used to')", "e": "Thói quen trong quá khứ nay không còn: used to + V nguyên mẫu (go).", "model": "My grandfather used to go fishing in the river."}, {"accept": ["my mother used to ride a bicycle to school every day"], "cue": "My mother doesn't ride a bicycle any more, but she rode one to school every day when she was young. (Rewrite the sentence using 'used to')", "e": "Đã từng làm trong quá khứ, nay đã bỏ → used to + ride (động từ nguyên mẫu).", "model": "My mother used to ride a bicycle to school every day."}], "wish": [{"accept": ["i wish i had a camera"], "cue": "I don't have a camera. (Rewrite the sentence with 'I wish')", "e": "Sau 'wish' phải lùi thì: have → had (quá khứ đơn).", "model": "I wish I had a camera."}]}, "cards": [{"ex": ["At 9 last night, my brother was fixing his old bike.", "While we were listening to Grandpa's stories, it began to rain."], "formula": "S + was/were + V-ing · hành động đang diễn ra ở quá khứ bị cắt ngang: when + S + V2 (quá khứ đơn) · hai hành động song song: while + S + was/were + V-ing", "key": "pastcont", "note": "Hành động DÀI (đang diễn ra) → quá khứ tiếp diễn; hành động NGẮN cắt ngang → quá khứ đơn.", "right": "While we were listening to Grandpa's stories, it began to rain.", "title": "Past continuous — Quá khứ tiếp diễn", "wrong": "While we listened to Grandpa's stories, it was begin to rain.", "tables": [{"caption": "Bảng 1 — Cách chia thì Quá khứ tiếp diễn (Past continuous): was / were + V-ing", "head": ["Dạng câu", "Công thức đầy đủ", "Ví dụ hoàn chỉnh"], "rows": [["Khẳng định (I / He / She / It)", "I / He / She / It + was + V-ing", "She was reading a book at 9 o'clock last night."], ["Khẳng định (You / We / They)", "You / We / They + were + V-ing", "They were playing football at 5 o'clock yesterday afternoon."], ["Phủ định (I / He / She / It)", "I / He / She / It + was not (wasn't) + V-ing", "He wasn't listening to the teacher at that moment."], ["Phủ định (You / We / They)", "You / We / They + were not (weren't) + V-ing", "We weren't sleeping at midnight last night."], ["Câu hỏi Yes/No (I / He / She / It)", "Was + I / he / she / it + V-ing…? → Yes, he/she/it was. / No, he/she/it wasn't.", "Was she cooking dinner at 7 last night? — Yes, she was."], ["Câu hỏi Yes/No (You / We / They)", "Were + you / we / they + V-ing…? → Yes, they were. / No, they weren't.", "Were they studying English at that time? — No, they weren't."], ["Câu hỏi Wh- (hỏi thông tin)", "Từ hỏi (What / Where / Why…) + was / were + chủ ngữ + V-ing…?", "What were you doing at 8 o'clock last night?"]]}, {"caption": "Bảng 2 — Cách dùng Quá khứ tiếp diễn và dấu hiệu nhận biết", "head": ["Cách dùng", "Cấu trúc đi kèm / Dấu hiệu", "Ví dụ hoàn chỉnh"], "rows": [["Hành động đang diễn ra tại một thời điểm xác định trong quá khứ", "at + giờ + last night / yesterday (at 8 last night); at this time yesterday; at that moment", "At 10 o'clock last night, I was still doing my homework."], ["Hành động DÀI đang diễn ra thì bị một hành động NGẮN cắt ngang (hành động dài viết trước)", "Chủ ngữ + was / were + V-ing + when + chủ ngữ + động từ quá khứ đơn (V-ed / V2)", "I was having a shower when the phone rang."], ["Hành động DÀI đang diễn ra thì bị hành động NGẮN cắt ngang (hành động ngắn viết trước)", "When + chủ ngữ + động từ quá khứ đơn (V-ed / V2), chủ ngữ + was / were + V-ing", "When the teacher came in, the students were talking noisily."], ["Hai hành động DÀI diễn ra song song cùng một lúc trong quá khứ", "While + chủ ngữ + was / were + V-ing, chủ ngữ + was / were + V-ing (cả hai hành động đều dùng quá khứ tiếp diễn)", "While I was doing my homework, my mother was cooking dinner."], ["Hành động kéo dài trong suốt một khoảng thời gian trong quá khứ", "all day / all night / all morning + yesterday / last…; while + mệnh đề quá khứ tiếp diễn", "He was working in the garden all morning yesterday."]]}]}, {"ex": ["I wish I had a camera to keep these old photos.", "He wishes he could ride his grandfather's bicycle."], "formula": "S + wish(es) + S + V2 (quá khứ đơn) · ước điều TRÁI với hiện tại · động từ 'be' → were cho mọi ngôi: I wish I were taller", "key": "wish", "note": "Sau 'wish' phải LÙI một thì: hiện tại đơn → quá khứ đơn; 'be' luôn là 'were', kể cả với I/he/she.", "right": "I wish I had a camera to keep these old photos.", "title": "Wish for the present — Ước ở hiện tại", "wrong": "I wish I have a camera to keep these old photos.", "tables": [{"caption": "Bảng 1 — Các mẫu câu ước ở hiện tại với 'wish' (ước điều TRÁI với sự thật bây giờ)", "head": ["Mẫu câu ước", "Công thức đầy đủ", "Ví dụ hoàn chỉnh"], "rows": [["Ước điều trái với hiện tại (động từ thường)", "Chủ ngữ + wish / wishes + (that) + chủ ngữ + động từ quá khứ đơn (V-ed / V2). Lưu ý: ngôi thứ ba số ít (he / she / it) dùng 'wishes'", "I wish I knew the answer. / She wishes she had a bicycle to go to school."], ["Ước với động từ 'be'", "Chủ ngữ + wish / wishes + chủ ngữ + were + tính từ / danh từ… — 'were' dùng cho MỌI ngôi (I / he / she / it / we / you / they), không dùng 'was' trong câu ước", "I wish I were taller. / She wishes she were taller."], ["Ước về khả năng ở hiện tại (việc không làm được bây giờ)", "Chủ ngữ + wish / wishes + chủ ngữ + could + động từ nguyên mẫu", "I wish I could speak English fluently."], ["Ước phủ định (ước một việc đang xảy ra sẽ KHÔNG xảy ra / ước mình không ở trong tình trạng hiện tại)", "Chủ ngữ + wish / wishes + chủ ngữ + didn't + động từ nguyên mẫu; hoặc + weren't + V-ing / tính từ", "I wish I didn't have so much homework. / I wish it weren't raining now."]]}, {"caption": "Bảng 2 — Cách đổi động từ từ câu thật sang câu ước (sau 'wish' phải LÙI một thì và đổi sang nghĩa NGƯỢC lại)", "head": ["Câu thật ở hiện tại", "Quy tắc đổi sau 'wish'", "Câu ước với 'wish'"], "rows": [["I don't know how to swim. (hiện tại đơn, phủ định: don't + V)", "Bỏ 'don't', đổi động từ thành quá khứ đơn khẳng định: know → knew", "I wish I knew how to swim."], ["I live very far from school. (hiện tại đơn, khẳng định)", "Đổi thành quá khứ đơn PHỦ ĐỊNH: live → didn't live (giữ động từ nguyên mẫu sau didn't)", "I wish I didn't live very far from school."], ["I am not rich. (động từ 'be' ở hiện tại: am)", "Đổi 'am' thành 'were' và bỏ 'not' (ước ngược lại: muốn mình giàu)", "I wish I were rich."], ["It is raining now. (hiện tại tiếp diễn: is + V-ing)", "Đổi thành quá khứ tiếp diễn phủ định: is raining → weren't raining ('be' sau wish luôn là 'were')", "I wish it weren't raining now."], ["I can't play the piano. (can + V, phủ định)", "Đổi 'can't' thành 'could' (khẳng định): can't → could + động từ nguyên mẫu", "I wish I could play the piano."]]}]}, {"ex": ["My mother used to listen to the radio every evening.", "Did your uncle use to ride a bicycle to work?"], "formula": "S + used to + V (nguyên mẫu) = đã từng thường làm, nay không còn · phủ định: didn't use to + V · câu hỏi: Did + S + use to + V?", "key": "usedto", "note": "Sau 'used to' LUÔN là động từ nguyên mẫu; trong câu phủ định/câu hỏi dùng 'use to' (bỏ -d) vì đã có didn't/Did.", "right": "My mother used to listen to the radio every evening.", "title": "Used to — Thói quen trong quá khứ", "wrong": "My mother used to listens to the radio every evening.", "tables": [{"caption": "Bảng 1 — Cách chia 'used to' (đã từng…): khẳng định, phủ định, câu hỏi", "head": ["Dạng câu", "Công thức đầy đủ", "Ví dụ hoàn chỉnh"], "rows": [["Khẳng định", "Chủ ngữ + used to + động từ NGUYÊN MẪU (V)", "My grandfather used to walk to school every day."], ["Phủ định", "Chủ ngữ + didn't use to + động từ NGUYÊN MẪU — viết 'use to' (BỎ chữ -d) vì 'didn't' đã mang dấu quá khứ", "He didn't use to like coffee when he was young."], ["Câu hỏi Yes/No", "Did + chủ ngữ + use to + động từ NGUYÊN MẪU…? → Yes, chủ ngữ + did. / No, chủ ngữ + didn't.", "Did you use to play marbles after school? — Yes, I did."], ["Câu hỏi Wh- (hỏi thông tin)", "Từ hỏi (What / Where / How…) + did + chủ ngữ + use to + động từ NGUYÊN MẪU…?", "What did you use to do in your free time when you were a child?"], ["Dùng với động từ 'be' (nói về trạng thái / sự tồn tại ngày xưa)", "Chủ ngữ + used to be + tính từ / danh từ…; There used to be + danh từ (đã từng có…)", "There used to be a big banyan tree in front of our school."]]}, {"caption": "Bảng 2 — Cách dùng 'used to' và các lỗi sai thường gặp phải tránh", "head": ["Điểm cần nhớ", "Giải thích chi tiết", "Ví dụ hoàn chỉnh"], "rows": [["Cách dùng 1: thói quen trong quá khứ, nay KHÔNG còn nữa", "'Used to' chỉ một việc ai đó thường làm trong quá khứ nhưng bây giờ đã ngừng hẳn", "People used to write letters by hand. (Bây giờ mọi người gửi thư điện tử.)"], ["Cách dùng 2: trạng thái trong quá khứ, nay đã thay đổi", "Dùng 'used to' với các động từ chỉ trạng thái như be, have, live, like… để nói về tình trạng ngày xưa khác bây giờ", "We used to live in a small house near the river. (Bây giờ gia đình tôi đã chuyển đi nơi khác.)"], ["Lỗi sai 1: giữ chữ -d sau 'didn't / Did'", "SAI: 'He didn't used to like coffee.' — Vì 'didn't / Did' đã là quá khứ nên phải viết 'use to' (bỏ -d). ĐÚNG: 'He didn't use to like coffee.'", "Did your grandfather use to work by bicycle? — ĐÚNG (Did + use to, không phải 'used to')"], ["Lỗi sai 2: chia động từ sau 'used to'", "SAI: 'She used to walks to school.' — Sau 'used to' LUÔN là động từ NGUYÊN MẪU, không thêm -s, không thêm -ing, không chia quá khứ. ĐÚNG: 'She used to walk to school.'", "Children used to play traditional games. (play giữ nguyên mẫu, không phải 'played')"], ["Không dùng 'used to' cho thói quen ở HIỆN TẠI", "Việc vẫn thường làm bây giờ thì dùng 'usually + động từ hiện tại đơn', KHÔNG dùng 'used to'", "He usually walks to school now. (hiện tại) — khác với: He used to walk to school. (quá khứ, nay không đi bộ nữa)"]]}, {"caption": "Bảng 3 (MỚI — Vòng 2) — Phân biệt 'used to + V' với 'be used to + V-ing' và 'get used to + V-ing' (ba cấu trúc hay nhầm lẫn)", "head": ["Cấu trúc", "Nghĩa", "Ví dụ hoàn chỉnh"], "rows": [["used to + động từ nguyên mẫu", "đã từng thường làm trong quá khứ, nay KHÔNG còn làm nữa — nói về thói quen ĐÃ MẤT", "When I was a boy, I used to fly kites in the field behind my house."], ["be used to + V-ing / danh từ", "ĐÃ QUEN với việc gì đó rồi (trạng thái quen thuộc ở hiện tại) — sau 'to' là V-ing hoặc danh từ, KHÔNG phải V nguyên mẫu", "My little sister is used to getting up early because her school starts at 7 o'clock."], ["get used to + V-ing / danh từ", "DẦN QUEN với việc gì đó (quá trình làm quen, lúc đầu còn lạ lẫm)", "At first it was hard, but now I am getting used to riding my bicycle to school."], ["Lỗi sai hay gặp 1: dùng 'used to' cho việc vẫn làm ở hiện tại", "Nếu việc đó vẫn còn làm bây giờ thì dùng 'usually + hiện tại đơn', KHÔNG dùng 'used to'", "SAI: 'I used to get up at 6 every morning.' (nếu bây giờ vẫn dậy lúc 6 giờ) — ĐÚNG: 'I usually get up at 6 every morning.'"], ["Lỗi sai hay gặp 2: viết 'use to' trong câu khẳng định", "Trong câu khẳng định phải viết 'used to' (có -d); chỉ bỏ -d sau 'didn't / Did'", "SAI: 'She use to read comics at night.' — ĐÚNG: 'She used to read comics at night.'"], ["Lỗi sai hay gặp 3: viết V nguyên mẫu sau 'be used to'", "Sau 'be used to' phải là V-ing (hoặc danh từ), vì 'to' ở đây là giới từ, không phải 'to' của động từ nguyên mẫu", "SAI: 'I am used to wake up early.' — ĐÚNG: 'I am used to waking up early.'"]]}]}, {"ex": ["Grandpa set up a small repair shop in 1985.", "The old bicycle was passed down from my great-grandfather."], "formula": "pass down / hand down = truyền lại · bring back = gợi lại (kỷ niệm) · take over = tiếp quản · set up = thành lập · look back on = nhìn lại, hồi tưởng · keep up with = theo kịp · come across = tình cờ gặp/thấy", "key": "phrasal4", "note": "'Come across' không có giới từ theo sau; 'look back on' luôn phải có 'on' khi hồi tưởng về quá khứ.", "right": "Grandpa often looks back on his childhood with a smile.", "title": "Phrasal verbs — Unit 4", "wrong": "Grandpa often looks back his childhood with a smile.", "tables": [{"caption": "Bảng — Cụm động từ (Phrasal verbs) Unit 4: nghĩa và ví dụ (học thuộc cả cụm, không dịch từng chữ)", "head": ["Cụm động từ", "Nghĩa", "Ví dụ hoàn chỉnh"], "rows": [["pass down / hand down", "truyền lại (cho thế hệ sau)", "These folk songs have been passed down for hundreds of years."], ["bring back", "gợi lại (kỷ niệm, cảm xúc xưa)", "The old photos brought back memories of my school days."], ["take over", "tiếp quản, đảm nhận (công việc, công ty, vị trí)", "After the founder retired, his son took over the family business."], ["set up", "thành lập, lập nên (công ty, tổ chức, trường học)", "He set up his own company when he was twenty-five."], ["look back on", "nhìn lại, hồi tưởng về quá khứ — luôn phải có 'on' đi kèm", "Grandma often looks back on her childhood during the war."], ["keep up with", "theo kịp, bắt kịp (người khác, xu hướng, tiến độ)", "It is hard to keep up with the latest technology."], ["come across", "tình cờ gặp / tình cờ tìm thấy — đi thẳng với tân ngữ, KHÔNG thêm giới từ (không nói 'come across with')", "She came across an old letter while cleaning the attic."]]}]}], "diag": [{"a": 0, "e": "Thời điểm cụ thể trong quá khứ (at 8 o'clock yesterday evening) → quá khứ tiếp diễn: were watching.", "o": ["were watching", "watched", "watch", "watches"], "q": "At 8 o'clock yesterday evening, my parents ___ an old film about our town."}, {"a": 2, "e": "Sau 'wish' ước ở hiện tại, động từ phải lùi thì: have → had.", "o": ["have", "has had", "had", "had had"], "q": "They wish they ___ more free time to visit their grandparents."}, {"a": 3, "e": "Thói quen trong quá khứ: used to + V nguyên mẫu (carry).", "o": ["use to carry", "used to carried", "uses to carry", "used to carry"], "q": "In the past, people in my village ___ water from the well every morning."}, {"a": 1, "e": "'Bring back' = gợi lại kỷ niệm khi nghe những bài hát cũ.", "o": ["take over the shop", "bring back memories", "set up a company", "keep up with the news"], "q": "The old songs ___ of my mother's childhood."}, {"a": 3, "e": "Có 'than' → so sánh hơn; 'light' là tính từ ngắn → lighter.", "o": ["light", "the lightest", "more light", "lighter"], "q": "Today's bicycles are ___ than the heavy old ones."}], "fix": [{"a": 0, "e": "Lỗi: dùng quá khứ đơn cho hành động dài. Đúng: was/were + V-ing → were riding; hành động ngắn → began.", "o": ["While we were riding our bicycles, the rain began.", "While we rode our bicycles, the rain was begin.", "While we were ride our bicycles, the rain began.", "While we are riding our bicycles, the rain began yesterday."], "q": "Choose the CORRECT sentence."}, {"a": 1, "e": "Lỗi: không lùi thì sau 'wish'. Ước ở hiện tại: have → had (quá khứ đơn).", "o": ["I wish I have more free time.", "I wish I had more free time.", "I wish I will have more free time.", "I wish I having more free time."], "q": "Choose the CORRECT sentence."}, {"a": 3, "e": "Lỗi: chia động từ sau 'used to'. Sau used to LUÔN là động từ nguyên mẫu: go.", "o": ["He used to goes to school by bus.", "He used to going to school by bus.", "He use to went to school by bus.", "He used to go to school by bus."], "q": "Choose the CORRECT sentence."}, {"a": 2, "e": "Lỗi: thêm giới từ sau 'come across' và sai dạng quá khứ. Đúng: came across + tân ngữ trực tiếp.", "o": ["She came across with an old book in the cupboard.", "She came across to an old book in the cupboard.", "She came across an old book in the cupboard.", "She come acrossed an old book in the cupboard yesterday."], "q": "Choose the CORRECT sentence."}, {"a": 0, "e": "Lỗi: giữ '-d' sau 'didn't'. Phủ định: didn't + use to (bỏ -d) + V nguyên mẫu.", "o": ["He didn't use to like fish when he was a child.", "He didn't used to like fish when he was a child.", "He doesn't used to like fish when he was a child.", "He didn't use to liked fish when he was a child."], "q": "Choose the CORRECT sentence."}], "guided": [{"a": 2, "e": "Sau 'while', hành động đang diễn ra song song trong quá khứ → quá khứ tiếp diễn: was repairing.", "o": ["repairs", "repaired", "was repairing", "is repairing"], "q": "While Dad ___ the old bicycle, Mum was cleaning the kitchen.", "rule": "pastcont"}, {"a": 0, "e": "Hành động đang diễn ra lúc đèn tắt tối qua → quá khứ tiếp diễn: was listening.", "o": ["was listening", "listened", "listens", "is listening"], "q": "At 9 o'clock last night, my sister ___ to music when the lights went out.", "rule": "pastcont"}, {"a": 1, "e": "Hành động đang diễn ra (was digging) khi tôi về tới nhà → quá khứ tiếp diễn.", "o": ["digs", "was digging", "dug", "digging"], "q": "When I arrived home, my brother ___ in the garden.", "rule": "pastcont"}, {"a": 1, "e": "Sau 'wish' phải lùi thì: hiện tại đơn → quá khứ đơn: had.", "o": ["have", "had", "has had", "had had"], "q": "I wish I ___ a bigger room for my books.", "rule": "wish"}, {"a": 2, "e": "Ước về khả năng ở hiện tại: can → could sau 'wish'.", "o": ["can", "will be able to", "could", "is able to"], "q": "She wishes she ___ sing well at the school show.", "rule": "wish"}, {"a": 3, "e": "Sau 'wish' dùng quá khứ đơn (lived) để ước điều trái với hiện tại.", "o": ["lives", "live", "would live", "lived"], "q": "He wishes he ___ in a quiet village, not in a noisy city.", "rule": "wish"}, {"a": 0, "e": "Thói quen trong quá khứ: used to + V nguyên mẫu (work).", "o": ["used to work", "use to work", "used to worked", "uses to work"], "q": "My uncle ___ in a rice field when he was young.", "rule": "usedto"}, {"a": 1, "e": "Sau 'didn't' phải dùng 'use to' (bỏ -d) + động từ nguyên mẫu: use to drink.", "o": ["used to drink", "use to drink", "use to drank", "uses to drink"], "q": "My aunt didn't ___ coffee when she was young.", "rule": "usedto"}, {"a": 0, "e": "Câu hỏi với used to: Did + S + use to + V? — bỏ -d vì đã có 'Did'.", "o": ["Did", "Do", "Were", "Was"], "q": "___ you use to play football after school when you were young?", "rule": "usedto"}, {"a": 3, "e": "'Pass down' = truyền lại qua nhiều thế hệ.", "o": ["have been taken over", "have been set up", "have been come across", "have been passed down"], "q": "These old stories ___ from parents to children for many years.", "rule": "phrasal4"}, {"a": 2, "e": "'Come across' = tình cờ tìm thấy, bắt gặp.", "o": ["looked back on his childhood", "kept up with his friends", "came across his grandfather's diary", "took over the family shop"], "q": "While tidying his room, Nam ___ in a drawer.", "rule": "phrasal4"}, {"a": 3, "e": "'Take over' = tiếp quản, đảm nhận cửa hàng của gia đình.", "o": ["brought back old memories", "looked back on his youth", "set up a new company", "took over the small shop"], "q": "After his father retired, Mr Lam ___.", "rule": "phrasal4"}], "mini": [{"a": 0, "e": "'At 7 o'clock last night' là một thời điểm trong quá khứ → quá khứ tiếp diễn: was repairing.", "o": ["was repairing", "repairs", "repaired", "repair"], "q": "At 7 o'clock last night, my father ___ the old radio."}, {"a": 2, "e": "Sau 'wish', 'be' ở hiện tại lùi thành 'were'.", "o": ["is", "will be", "were", "be"], "q": "It is very hot today. I wish it ___ cooler."}, {"a": 3, "e": "Thói quen trong quá khứ nay đã thay đổi: used to + swim (nguyên mẫu).", "o": ["used to swim", "use to swim", "used to swam", "uses to swim"], "q": "My father ___ in the river when he was a boy."}, {"a": 0, "e": "'Bring back' = gợi lại kỷ niệm (bài hát cũ gợi nhớ thời đi học).", "o": ["brings back happy memories", "takes over the family shop", "sets up a new company", "comes across old letters"], "q": "That old song always ___ from my school days."}, {"a": 1, "e": "Có 'than' → so sánh hơn; 'fresh' là tính từ ngắn → fresher.", "o": ["fresh", "fresher", "the freshest", "more fresh"], "q": "The air in the countryside is ___ than the air in the city."}, {"a": 0, "e": "So sánh nhất với 'the': the funniest (funny → funniest, đổi y thành i).", "o": ["the funniest", "funnier", "funny", "more funny"], "q": "This is ___ story I have ever heard about the past."}, {"a": 1, "e": "Ôn Unit 1: show + O + how + to V → how to play.", "o": ["how play", "how to play", "to how play", "how playing"], "q": "My teacher showed us ___ a traditional game."}, {"a": 2, "e": "Có 'Listen!' → hành động đang diễn ra → hiện tại tiếp diễn: are singing.", "o": ["sing", "sings", "are singing", "sang"], "q": "Listen! The children ___ a song in the yard."}, {"a": 3, "e": "Hành động ngắn cắt ngang hành động đang diễn ra (were walking) → quá khứ đơn: heard.", "o": ["hear", "hears", "hearing", "heard"], "q": "We were walking home when we ___ a strange noise."}, {"a": 2, "e": "Sau 'wish' phải lùi thì: have → had (quá khứ đơn).", "o": ["have", "has had", "had", "had had"], "q": "I wish I ___ more time to listen to Grandpa's stories."}], "reading": {"qs": [{"a": 1, "e": "Toàn bài kể ông nội chia sẻ ký ức về chiếc xe đạp cũ với hai cháu của mình.", "o": ["How children in the past went to school", "A grandfather shares memories of his old bicycle with his grandchildren", "Why old bicycles are better than new ones", "The history of bicycles in Viet Nam"], "q": "What is this passage mostly about?"}, {"a": 2, "e": "Trong bài: ông 'used to ride it to school every morning, five kilometres along the river road.'", "o": ["By bus", "On foot", "By bicycle, five kilometres along the river road", "His parents took him by motorbike"], "q": "In the past, how did Grandpa travel to school?"}, {"a": 3, "e": "Ông vẫn còn sống và kể chuyện cho các cháu; bài không hề nói ông vẫn đạp xe đi làm mỗi ngày.", "o": ["Grandpa's bicycle was passed down from his father.", "Grandpa used to ride the bicycle to school.", "The bicycle was found in Grandpa's old shed.", "Grandpa still rides the bicycle to work every day."], "q": "Which of these statements is NOT true, based on the passage?"}, {"a": 1, "e": "'Brought back' = gợi lại, làm ai đó nhớ lại chuyện xưa.", "o": ["took away", "made somebody remember", "gave back to the owner", "kept for a long time"], "q": "In the passage, 'brought back' means ______."}, {"a": 0, "e": "'They' thay cho 'young visitors' ở đầu câu — các vị khách trẻ hiểu cuộc sống ngày xưa khác bây giờ thế nào.", "o": ["young visitors", "Grandpa's parents", "the children in the past", "the bicycles"], "q": "The word 'they' in 'so they understand how life in the past was different' refers to ______."}], "text": "Last summer, my cousin and I were cleaning Grandpa's old shed when we came across a dusty bicycle in the corner. It was red, with a small bell on the handlebar and a basket at the front. Grandpa smiled when he saw it. 'This bicycle was passed down from my father,' he said. 'I used to ride it to school every morning, five kilometres along the river road.'<br><br>Grandpa told us that in those days, children had no mobile phones or computers. While their parents were working in the fields, the children played traditional games in the yard. 'Life was harder then,' he said, 'but we were happy. I wish I could ride that bicycle once more, just like in the old days.'<br><br>That afternoon, Grandpa cleaned the bicycle and taught us to ride it. At first, we fell off many times, but we did not give up. When the sun was setting, we were riding slowly around the garden, laughing all the time. The old bicycle brought back so many happy memories for Grandpa that he looked back on his childhood with a smile.<br><br>Now the bicycle stands in our garden, and Grandpa often tells its story to young visitors, so they understand how life in the past was different from life today.", "title": "Grandpa's Old Bicycle"}, "remember3": ["⚠️ Quá khứ tiếp diễn (was/were + V-ing) tả hành động DÀI đang diễn ra; hành động NGẮN cắt ngang dùng quá khứ đơn sau 'when'.", "⚠️ Sau 'wish' phải LÙI thì: hiện tại đơn → quá khứ đơn; 'be' luôn thành 'were' (I wish I were…), 'can' → 'could'.", "⚠️ 'Used to' + V nguyên mẫu; có 'didn't/Did' thì viết 'use to' (bỏ -d); đừng nhầm với 'be used to + V-ing' = đã quen với việc gì đó."], "subtitle": "Past continuous · Wish ở hiện tại · Used to · Phrasal verbs Unit 4 · Ôn: so sánh & Unit 1–3", "title": "Grammar Rescue — Vòng 2 · Bài 4 — Remembering the Past", "ts10mcq": [{"a": 1, "e": "'At this time last Sunday' → hành động đang diễn ra trong quá khứ → quá khứ tiếp diễn: were looking at.", "o": ["looked at", "were looking at", "look at", "are looking at"], "q": "At this time last Sunday, we ___ Grandpa's old photos with him."}, {"a": 0, "e": "Sau 'wish' ước ở hiện tại: have → had (quá khứ đơn).", "o": ["had", "has", "has had", "had had"], "q": "I wish my village ___ a small library for children."}, {"a": 2, "e": "Câu hỏi với used to: Did + S + use to + V? — dùng 'use to walk'.", "o": ["used to walk", "use to walked", "use to walk", "uses to walk"], "q": "Did your mother ___ to school on foot?"}, {"a": 3, "e": "'Bring back' = gợi lại kỷ niệm (mùi bánh gợi nhớ tuổi thơ ở quê).", "o": ["takes over the shop", "comes across old photos", "sets up a company", "brings back memories"], "q": "The smell of fresh bread always ___ from my childhood in the countryside."}, {"a": 1, "e": "Có 'than' → so sánh hơn; 'slow' là tính từ ngắn → slower.", "o": ["slow", "slower", "the slowest", "more slow"], "q": "Riding a bicycle is ___ than walking to school."}, {"a": 0, "e": "Ôn Unit 1: show + O + how + to V → how to play.", "o": ["how to play", "how play", "how playing", "to how play"], "q": "Can you show me ___ the guitar?"}], "ts10wr": [{"accept": ["i wish i knew how to ride a bicycle"], "cue": "I don't know how to ride a bicycle. (Rewrite the sentence with 'I wish')", "e": "Sau 'wish' phải lùi thì: don't know → knew (quá khứ đơn).", "model": "I wish I knew how to ride a bicycle."}, {"accept": ["children used to play hide and seek in the village"], "cue": "In the past, children often played hide-and-seek in the village. (Rewrite the sentence using 'used to')", "e": "Thói quen trong quá khứ: used to + play (động từ nguyên mẫu).", "model": "Children used to play hide-and-seek in the village."}, {"accept": ["we were walking in the park when the rain started"], "cue": "The rain started while we were walking in the park. (Rewrite the sentence with 'when')", "e": "Đảo vị trí hai mệnh đề: hành động dài (were walking) + when + hành động ngắn (started).", "model": "We were walking in the park when the rain started."}, {"accept": ["the new radio is not as noisy as the old one"], "cue": "The old radio is noisier than the new one. (Rewrite the sentence using 'not as … as')", "e": "Đảo ngược so sánh hơn thành so sánh bằng dạng phủ định: not as noisy as.", "model": "The new radio is not as noisy as the old one."}]};
+const state = { diag:{score:0,done:0}, guided:{score:0}, bwr:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, rd:{score:0}, mini:{score:0} };
+const BWR_TOTAL = Object.values(DATA.blockWr).reduce(function(n, arr){ return n + arr.length; }, 0);
+const TOTAL = DATA.guided.length + BWR_TOTAL + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.reading.qs.length + DATA.mini.length;
+
+document.getElementById('hTitle').textContent = '🛟 ' + DATA.title;
+document.getElementById('hSub').textContent = DATA.subtitle;
+document.getElementById('rdTitle').textContent = DATA.reading.title;
+document.getElementById('rdText').innerHTML = DATA.reading.text;
+
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function totalScore(){ return state.guided.score + state.bwr.score + state.ts.score + state.wr.score + state.fix.score + state.rd.score + state.mini.score; }
+function updTotal(){ document.getElementById('totalChip').textContent = totalScore() + ' / ' + TOTAL; }
+
+function makeMCQ(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  let html = '<div class="qtext">' + numLabel + '. ' + it.q + '</div><div class="opts">';
+  it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
+  html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div><div class="explain"></div>';
+  div.innerHTML = html;
+  let sel = -1, checked = false;
+  const optBtns = div.querySelectorAll('.opt');
+  optBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(checked) return;
+      sel = parseInt(b.dataset.j, 10);
+      optBtns.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    if(sel < 0){ alert('Chọn một đáp án trước đã nhé!'); return; }
+    checked = true;
+    const ok = sel === it.a;
+    if(ok) state[secKey].score++;
+    optBtns.forEach(function(b, j){
+      b.disabled = true;
+      if(j === it.a) b.classList.add('correct');
+      else if(j === sel) b.classList.add('wrong');
+    });
+    const ex = div.querySelector('.explain');
+    ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
+    ex.classList.add('show');
+    this.disabled = true;
+    if(secKey === 'diag'){
+      state.diag.done++;
+      if(state.diag.done === DATA.diag.length){
+        document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
+      }
+    }
+    updTotal();
+  });
+  return div;
+}
+
+function makeWriting(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  div.innerHTML = '<div class="qtext">' + numLabel + '. ' + it.cue + '</div>' +
+    '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
+    '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
+    '<div class="model"></div><div class="explain"></div>';
+  let checked = false;
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    const v = norm(div.querySelector('.wrInput').value);
+    if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
+    checked = true;
+    const ok = it.accept.map(norm).indexOf(v) >= 0;
+    if(ok) state[secKey].score++;
+    const m = div.querySelector('.model');
+    m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
+    m.classList.add('show');
+    const ex = div.querySelector('.explain');
+    ex.textContent = it.e; ex.classList.add('show');
+    this.disabled = true;
+    div.querySelector('.wrInput').disabled = true;
+    updTotal();
+  });
+  return div;
+}
+
+function renderBlocks(){
+  const box = document.getElementById('blockBox');
+  DATA.cards.forEach(function(c, ci){
+    const fc = document.createElement('div'); fc.className = 'fcard';
+    let html = '<h3>Thẻ ' + (ci+1) + ' — ' + c.title + '</h3>';
+    if(c.tables && c.tables.length){
+      c.tables.forEach(function(t){
+        html += '<div class="gtableWrap"><div class="gtableCap">📋 ' + t.caption + '</div><table class="gtable"><thead><tr>' +
+          t.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          t.rows.map(function(r){ return '<tr>' + r.map(function(cell){ return '<td>' + cell + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div>';
+      });
+    } else {
+      html += '<div class="formula">' + c.formula + '</div>';
+    }
+    c.ex.forEach(function(e){ html += '<div class="ex">✅ ' + e + '</div>'; });
+    html += '<div class="ex"><span class="wrong">✗ ' + c.wrong + '</span> → <span class="right">✓ ' + c.right + '</span></div>';
+    html += '<div class="note">💡 ' + c.note + '</div>';
+    fc.innerHTML = html;
+    box.appendChild(fc);
+    const key = c.key;
+    const gItems = DATA.guided.filter(function(q){ return q.rule === key; });
+    if(gItems.length){
+      const lab = document.createElement('div'); lab.className = 'blockLabel';
+      lab.textContent = '✏️ Luyện ngay — ' + c.title;
+      box.appendChild(lab);
+      gItems.forEach(function(it, i){ box.appendChild(makeMCQ(it, 'guided', i+1)); });
+    }
+    const wItems = (DATA.blockWr && DATA.blockWr[key]) || [];
+    if(wItems.length){
+      const lab2 = document.createElement('div'); lab2.className = 'blockLabel';
+      lab2.textContent = '✍️ Viết lại câu — ' + c.title;
+      box.appendChild(lab2);
+      wItems.forEach(function(it, i){ box.appendChild(makeWriting(it, 'bwr', i+1)); });
+    }
+  });
+}
+
+function renderInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeMCQ(it, secKey, i+1)); });
+}
+function renderWritingInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeWriting(it, secKey, i+1)); });
+}
+
+function buildReport(){
+  const name = document.getElementById('stuName').value.trim() || 'Hải Thụy';
+  document.getElementById('rpName').textContent = name;
+  document.getElementById('rpDiag').textContent = state.diag.score + ' / ' + DATA.diag.length;
+  document.getElementById('rpGuided').textContent = state.guided.score + ' / ' + DATA.guided.length;
+  document.getElementById('rpBwr').textContent = state.bwr.score + ' / ' + BWR_TOTAL;
+  document.getElementById('rpTs').textContent = state.ts.score + ' / ' + DATA.ts10mcq.length;
+  document.getElementById('rpWr').textContent = state.wr.score + ' / ' + DATA.ts10wr.length;
+  document.getElementById('rpFix').textContent = state.fix.score + ' / ' + DATA.fix.length;
+  document.getElementById('rpRd').textContent = state.rd.score + ' / ' + DATA.reading.qs.length;
+  document.getElementById('rpMini').textContent = state.mini.score + ' / ' + DATA.mini.length;
+  const t = totalScore();
+  document.getElementById('rpTotal').textContent = t + ' / ' + TOTAL;
+  const pct = t / TOTAL;
+  document.getElementById('rpMsg').textContent = pct >= 0.85 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (pct >= 0.65 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (pct >= 0.45 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại từng thẻ lí thuyết và làm lại từng phần nhé 🛟'));
+  document.getElementById('rpRemember').innerHTML = '<div style="font-weight:800;color:var(--bad)">3 LỖI CẦN NHỚ CỦA BÀI NÀY:</div>' + DATA.remember3.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  document.getElementById('reportCard').style.display = 'block';
+}
+
+renderInto('diagBox', DATA.diag, 'diag');
+renderBlocks();
+renderInto('ts10Box', DATA.ts10mcq, 'ts');
+renderWritingInto('ts10wrBox', DATA.ts10wr, 'wr');
+renderInto('fixBox', DATA.fix, 'fix');
+renderInto('rdBox', DATA.reading.qs, 'rd');
+renderInto('miniBox', DATA.mini, 'mini');
+updTotal();
+
+const sb = document.getElementById('scrollBtn');
+function updScrollBtn(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  sb.textContent = atBottom ? '⬆' : '⬇';
+}
+sb.addEventListener('click', function(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  window.scrollTo({ top: atBottom ? 0 : document.body.scrollHeight, behavior:'smooth' });
+});
+window.addEventListener('scroll', updScrollBtn);
+</script>
+</body>
+</html>

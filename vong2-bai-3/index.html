@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Rescue — Hải Thụy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55; }
+  .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 60px; }
+  header.hero{ background:linear-gradient(135deg,var(--indigo),#7c3aed); color:#fff; border-radius:20px; padding:26px 24px; box-shadow:0 10px 30px rgba(79,70,229,.35); }
+  header.hero h1{ font-size:30px; font-weight:800; line-height:1.25; }
+  header.hero p{ opacity:.92; margin-top:6px; font-size:17px; }
+  .nameRow{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .nameRow input{ flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px; border-radius:12px; border:none; }
+  .scoreBar{ position:sticky; top:0; z-index:5; margin:16px 0; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:10px 16px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-weight:700; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+  .scoreBar .chip{ background:var(--bg); border-radius:999px; padding:4px 14px; }
+  section{ background:var(--card); border-radius:18px; padding:22px; margin:18px 0; box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  section h2{ font-size:24px; color:var(--indigo-d); margin-bottom:6px; }
+  section .sub{ color:var(--muted); font-size:16.5px; margin-bottom:14px; }
+  .fcard{ border:2px solid var(--line); border-left:8px solid var(--indigo); border-radius:14px; padding:16px 18px; margin:12px 0; background:#fbfbff; }
+  .fcard h3{ font-size:20px; color:var(--indigo-d); margin-bottom:6px; }
+  .fcard .formula{ font-weight:700; background:#eef2ff; border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-line; }
+  .fcard .ex{ color:#334155; margin:4px 0; }
+  .fcard .wrong{ color:var(--bad); text-decoration:line-through; }
+  .fcard .right{ color:var(--good); font-weight:700; }
+  .fcard .note{ color:var(--muted); font-size:16.5px; margin-top:6px; }
+  .gtableWrap{ overflow-x:auto; margin:12px 0; }
+  .gtableCap{ font-weight:800; color:var(--indigo-d); font-size:17.5px; margin-bottom:6px; }
+  table.gtable{ width:100%; border-collapse:collapse; background:#fff; font-size:16.5px; line-height:1.5; }
+  table.gtable th{ background:var(--indigo); color:#fff; text-align:left; padding:9px 12px; font-size:16.5px; }
+  table.gtable td{ border:1.5px solid var(--line); padding:9px 12px; vertical-align:top; }
+  table.gtable tr:nth-child(even) td{ background:#f5f7ff; }
+  table.gtable td b{ color:var(--indigo-d); }
+  .blockLabel{ font-weight:800; color:var(--teal); margin:18px 0 4px; font-size:17px; text-transform:uppercase; letter-spacing:.4px; }
+  .q{ border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; }
+  .q .qtext{ font-weight:700; margin-bottom:10px; }
+  .opts{ display:grid; gap:8px; }
+  .opt{ text-align:left; font:inherit; font-size:18px; background:#f8fafc; border:2px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  .opt:hover{ border-color:var(--indigo); }
+  .opt.sel{ border-color:var(--indigo); background:#eef2ff; font-weight:700; }
+  .opt.correct{ border-color:var(--good); background:#f0fdf4; }
+  .opt.wrong{ border-color:var(--bad); background:#fef2f2; }
+  .opt:disabled{ cursor:default; opacity:.92; }
+  .qfoot{ margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button.btn{ font:inherit; font-weight:700; border:none; border-radius:10px; padding:9px 20px; cursor:pointer; background:var(--indigo); color:#fff; }
+  button.btn.teal{ background:var(--teal); } button.btn:disabled{ background:#cbd5e1; cursor:default; }
+  .explain{ display:none; margin-top:10px; background:#fffbeb; border:1.5px dashed #d97706; border-radius:10px; padding:10px 12px; font-size:17px; }
+  .explain.show{ display:block; }
+  .wrInput{ width:100%; font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; margin-top:8px; }
+  .model{ display:none; margin-top:8px; color:var(--good); font-weight:700; }
+  .model.show{ display:block; }
+  .passage{ background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:18px; margin-bottom:8px; }
+  .passage h3{ color:var(--indigo-d); margin-bottom:8px; }
+  .reportCard{ border:3px solid var(--indigo); border-radius:18px; padding:22px; background:#fbfbff; }
+  .reportCard h3{ text-align:center; color:var(--indigo-d); font-size:24px; }
+  .scoreRow{ display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1.5px dashed var(--line); font-weight:600; }
+  .scoreRow.total{ font-size:22px; color:var(--indigo-d); border-bottom:none; }
+  .remember{ background:#fef2f2; border:2px solid #fecaca; border-radius:14px; padding:14px 18px; margin-top:14px; }
+  .remember div{ margin:5px 0; font-weight:600; }
+  footer{ text-align:center; color:var(--muted); font-size:14.5px; margin-top:26px; }
+  #scrollBtn{ position:fixed; right:16px; bottom:16px; width:52px; height:52px; border-radius:50%; border:none; background:var(--indigo); color:#fff; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(79,70,229,.4); z-index:9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <div class="nameRow"><input id="stuName" type="text" placeholder="Họ và tên của em…"></div>
+  </header>
+
+  <div class="scoreBar">
+    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 0</span>
+    <span style="color:var(--muted);font-weight:600">Làm đúng ngay lần Check đầu tiên mới được điểm nhé!</span>
+  </div>
+
+  <section>
+    <h2>🔍 Phần 0 — Chẩn đoán nhanh</h2>
+    <p class="sub">5 câu kiểm tra nhanh để biết mình đang hổng chỗ nào. Phần này không tính vào điểm Grammar — cứ làm thật, sai cũng không sao!</p>
+    <div id="diagBox"></div>
+    <p class="sub" id="diagResult" style="font-weight:700;color:var(--indigo-d)"></p>
+  </section>
+
+  <section>
+    <h2>🃏 Phần 1 — Ôn từng điểm ngữ pháp</h2>
+    <p class="sub">Mỗi điểm ngữ pháp có: <b>thẻ lí thuyết → bài tập trắc nghiệm → viết lại câu</b>, học xong điểm nào luyện ngay điểm đó cho chắc.</p>
+    <div id="blockBox"></div>
+  </section>
+
+  <section>
+    <h2>🎯 Phần 2 — Dạng đề Tuyển sinh 10</h2>
+    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu tổng hợp. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
+    <div id="ts10Box"></div>
+    <div id="ts10wrBox"></div>
+  </section>
+
+  <section>
+    <h2>🔧 Phần 3 — Sửa lỗi sai</h2>
+    <p class="sub">Mỗi câu dưới đây có MỘT lỗi ngữ pháp. Chọn phiên bản đã sửa đúng hoàn toàn.</p>
+    <div id="fixBox"></div>
+  </section>
+
+  <section>
+    <h2>📖 Phần 4 — Đọc hiểu</h2>
+    <p class="sub">Bài đọc này dùng chính các điểm ngữ pháp và từ vựng vừa ôn. Đọc kĩ rồi trả lời câu hỏi.</p>
+    <div class="passage"><h3 id="rdTitle"></h3><div id="rdText"></div></div>
+    <div id="rdBox"></div>
+  </section>
+
+  <section>
+    <h2>🌀 Phần 5 — Mini-test tổng hợp</h2>
+    <p class="sub">10 câu trộn tất cả các điểm đã ôn. Cố gắng làm đúng ngay lần đầu!</p>
+    <div id="miniBox"></div>
+  </section>
+
+  <section>
+    <h2>🏅 Report Card</h2>
+    <p class="sub">Làm xong hết các phần, bấm nút để xem thẻ báo cáo rồi chụp màn hình gửi cho cô nhé.</p>
+    <button class="btn teal" onclick="buildReport()">Xem thẻ báo cáo</button>
+    <div class="reportCard" id="reportCard" style="display:none;margin-top:16px">
+      <h3>🌟 GRAMMAR REPORT 🌟</h3>
+      <div style="text-align:center;font-weight:700;margin:6px 0" id="rpName"></div>
+      <div class="scoreRow"><span>🔍 Chẩn đoán (không tính điểm)</span><span id="rpDiag"></span></div>
+      <div class="scoreRow"><span>✏️ Luyện trắc nghiệm theo điểm</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✍️ Viết lại câu theo điểm</span><span id="rpBwr"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — trắc nghiệm</span><span id="rpTs"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — viết lại câu</span><span id="rpWr"></span></div>
+      <div class="scoreRow"><span>🔧 Sửa lỗi sai</span><span id="rpFix"></span></div>
+      <div class="scoreRow"><span>📖 Đọc hiểu</span><span id="rpRd"></span></div>
+      <div class="scoreRow"><span>🌀 Mini-test tổng hợp</span><span id="rpMini"></span></div>
+      <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
+      <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
+      <div class="remember" id="rpRemember"></div>
+    </div>
+  </section>
+
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</div>
+<button id="scrollBtn" title="Cuộn xuống">⬇</button>
+
+<script>
+const DATA = {"title": "Grammar Rescue — Vòng 2 · Bài 3 — Healthy Living for Teens", "subtitle": "Câu điều kiện loại 1 với modal · Phrasal verbs Unit 3 · So sánh trộn (hơn · nhất · bằng · kép) · Ôn thì: tương lai", "cards": [{"key": "cond1", "title": "Conditional type 1 with modals — Điều kiện loại 1", "formula": "If + S + V (hiện tại đơn), S + will / can / may / should / must + V · Mệnh đề If: điều kiện có thể xảy ra · Mệnh đề chính: kết quả hoặc lời khuyên", "ex": ["If Khoa sleeps before ten o'clock, he will wake up fresh in the morning.", "If you feel sleepy during lessons, you may drink a glass of cold water."], "wrong": "If you will sleep early, you will feel better.", "right": "If you sleep early, you will feel better.", "note": "Sau 'If' KHÔNG bao giờ dùng will — mệnh đề If luôn ở hiện tại đơn; will / can / may / might / should / must để ở mệnh đề chính.", "tables": [{"caption": "Bảng 1 — Cấu trúc câu điều kiện loại 1: mệnh đề If luôn ở hiện tại đơn, mệnh đề chính dùng will hoặc động từ khuyết thiếu (can / may / might / should / must) + động từ nguyên mẫu", "head": ["Phần của câu", "Công thức đầy đủ", "Ví dụ hoàn chỉnh"], "rows": [["Mệnh đề If — chủ ngữ I / you / we / they", "If + I / you / we / they + động từ nguyên mẫu (không chia)", "If you exercise every day, you will be healthier."], ["Mệnh đề If — chủ ngữ he / she / it (số ít)", "If + he / she / it + động từ thêm -s hoặc -es", "If she exercises every day, she will be healthier."], ["Mệnh đề If — dạng phủ định", "If + chủ ngữ + do not (don't) + động từ nguyên mẫu; với he / she / it dùng does not (doesn't) + động từ nguyên mẫu", "If you don't hurry, you will be late for school. / If he doesn't sleep well, he will feel tired."], ["Mệnh đề chính — kết quả với will", "Chủ ngữ + will + động từ nguyên mẫu", "If it rains tomorrow, we will stay at home."], ["Mệnh đề chính — khả năng làm được với can", "Chủ ngữ + can + động từ nguyên mẫu", "If you study hard, you can pass the exam."], ["Mệnh đề chính — khả năng có thể xảy ra với may / might", "Chủ ngữ + may / might + động từ nguyên mẫu (might = khả năng thấp hơn may)", "If you eat well, you may have more energy. / If you don't sleep enough, you might feel tired all day."], ["Mệnh đề chính — lời khuyên với should", "Chủ ngữ + should + động từ nguyên mẫu", "If you feel tired, you should rest."], ["Mệnh đề chính — sự bắt buộc với must", "Chủ ngữ + must + động từ nguyên mẫu", "If you have a fever, you must see a doctor."]]}, {"caption": "Bảng 2 — Cách dùng và những lưu ý quan trọng của câu điều kiện loại 1", "head": ["Cách dùng / Lưu ý", "Giải thích chi tiết", "Ví dụ hoàn chỉnh"], "rows": [["Diễn tả điều có thể thật sự xảy ra trong tương lai", "Điều kiện loại 1 nói về một điều kiện hoàn toàn có khả năng xảy ra; mệnh đề chính nêu kết quả sẽ hoặc có thể xảy ra nếu điều kiện đó thành sự thật", "If the weather is fine tomorrow, we will go camping."], ["Đưa ra lời khuyên", "Dùng should (nên) ở mệnh đề chính để khuyên ai nên làm gì khi điều kiện xảy ra", "If you want to stay healthy, you should do exercise every day."], ["Cảnh báo hậu quả", "Dùng will hoặc must ở mệnh đề chính để cảnh báo một hậu quả không tốt nếu điều kiện xảy ra", "If you stay up too late, you will be tired tomorrow."], ["Quy tắc dấu phẩy", "Khi mệnh đề If đứng ở đầu câu, phải đặt dấu phẩy (,) giữa hai mệnh đề. Khi mệnh đề If đứng ở cuối câu, không dùng dấu phẩy", "If you study hard, you will pass the exam. — You will pass the exam if you study hard."], ["Không bao giờ dùng will ngay sau If", "Mệnh đề If luôn ở hiện tại đơn, kể cả khi câu nói về tương lai; will / can / should / must chỉ đứng ở mệnh đề chính", "Đúng: If you study hard, you can pass the exam. — Sai: If you will study hard, you can pass the exam."], ["If … not = Unless (trừ khi)", "Mệnh đề If ở dạng phủ định (If + chủ ngữ + don't / doesn't + động từ nguyên mẫu) có thể viết lại thành Unless + mệnh đề khẳng định, nghĩa của câu không thay đổi", "If you don't hurry, you will be late. = Unless you hurry, you will be late."]]}, {"caption": "Bảng 3 — Chọn modal nào trong mệnh đề chính? Mỗi modal mang một sắc thái khác nhau", "head": ["Modal trong mệnh đề chính", "Sắc thái nghĩa", "Ví dụ hoàn chỉnh"], "rows": [["will", "Kết quả chắc chắn sẽ xảy ra nếu điều kiện thành sự thật", "If the bus is late tomorrow, we will walk to the sports centre."], ["can", "Khả năng làm được một việc gì đó khi điều kiện xảy ra", "If you finish your homework early, you can join the evening football game."], ["may", "Khả năng có thể xảy ra, nhưng chưa chắc chắn", "If the sky stays clear, we may practise outdoors after lunch."], ["might", "Khả năng thấp hơn may, chỉ là một phỏng đoán nhẹ", "If he eats another bowl of noodles, he might feel too full to run."], ["should", "Lời khuyên: nên làm gì khi điều kiện xảy ra", "If your eyes feel dry, you should look away from the screen for a minute."], ["must", "Sự bắt buộc hoặc lời cảnh báo mạnh: buộc phải làm gì", "If your ankle still hurts tomorrow, you must tell the school nurse at once."]]}]}, {"key": "phrasal3", "title": "Phrasal verbs — Unit 3", "formula": "work out = tập thể dục · give up = từ bỏ · stay up = thức khuya · take up = bắt đầu (sở thích, môn thể thao mới) · cut down on = cắt giảm · look after = chăm sóc · get over = vượt qua, khỏi (bệnh, thói quen xấu) · put on = tăng (cân)", "ex": ["Bao took up morning jogging with his father last month.", "Linh cut down on sweet tea and now she drinks plain water."], "wrong": "My brother gave up to smoke last spring.", "right": "My brother gave up smoking last spring.", "note": "'Cut down on' luôn đi với 'on'; 'take up' và 'give up' đều đi kèm danh từ hoặc V-ing, không thêm 'to'.", "tables": [{"caption": "Bảng — Tám cụm động từ của Unit 3: học thuộc cả cụm, không dịch từng từ riêng lẻ", "head": ["Cụm động từ", "Nghĩa tiếng Việt và cách dùng", "Ví dụ hoàn chỉnh"], "rows": [["work out", "tập thể dục, tập luyện thể thao", "He works out at the gym every morning to stay strong."], ["give up", "từ bỏ một thói quen; đi với danh từ hoặc động từ thêm -ing (give up smoking, give up fast food)", "My father gave up smoking five years ago."], ["stay up", "thức khuya, không đi ngủ sớm", "Teenagers shouldn't stay up late playing games on their phones."], ["take up", "bắt đầu một sở thích hoặc môn thể thao mới; đi với danh từ hoặc động từ thêm -ing (take up yoga, take up swimming)", "She took up yoga two months ago to keep fit."], ["cut down on", "cắt giảm lượng ăn uống hoặc sử dụng; cụm này luôn có giới từ on ở cuối, không bao giờ bỏ on", "He cut down on sugar and soft drinks to lose weight."], ["look after", "chăm sóc, trông nom ai đó", "Grandma is ill, so my mother is looking after her at home."], ["get over", "vượt qua, khỏi (bệnh, thói quen xấu hoặc chuyện buồn); cần thời gian để hồi phục", "It took him a long time to get over his illness."], ["put on", "tăng cân (put on weight)", "If you eat too much fast food, you will put on weight."]]}]}, {"key": "compmix", "title": "Comparisons — Trộn các dạng so sánh", "formula": "So sánh hơn: adj-er / more + adj + than · So sánh nhất: the adj-est / the most + adj · So sánh bằng: as + adj + as · So sánh kép: adj-er and adj-er (ngày càng…), The adj-er…, the adj-er… (càng… càng…)", "ex": ["Cycling to school is healthier than riding in a crowded bus.", "The earlier Khoa goes to bed, the more energetic he feels the next day."], "wrong": "This bowl of salad is more healthier than a burger.", "right": "This bowl of salad is healthier than a burger.", "note": "Tính từ ngắn dùng -er / -est, tính từ dài dùng more / the most — không dùng cả hai cùng lúc; so sánh nhất phải có 'the'.", "tables": [{"caption": "Bảng 1 — Cách tạo dạng so sánh hơn và so sánh nhất của tính từ (quy tắc chính tả phải thuộc lòng)", "head": ["Loại tính từ", "So sánh hơn", "So sánh nhất", "Ví dụ hoàn chỉnh"], "rows": [["Tính từ ngắn (1 âm tiết): tall, fast, strong", "tính từ + -er: taller, faster, stronger", "the + tính từ + -est: the tallest, the fastest, the strongest", "Nam is taller than me, and he is the tallest student in our class."], ["Tính từ ngắn kết thúc bằng 1 nguyên âm + 1 phụ âm: big, hot, fit, thin", "gấp đôi phụ âm cuối rồi thêm -er: bigger, hotter, fitter, thinner", "gấp đôi phụ âm cuối rồi thêm -est: the biggest, the hottest, the fittest, the thinnest", "He works out every day, so he is getting fitter and fitter."], ["Tính từ kết thúc bằng -e: large, safe, nice", "chỉ thêm -r: larger, safer, nicer", "chỉ thêm -st: the largest, the safest, the nicest", "Cycling is safer than riding a motorbike without a helmet."], ["Tính từ kết thúc bằng phụ âm + y: healthy, happy, easy", "đổi y thành i rồi thêm -er: healthier, happier, easier", "đổi y thành i rồi thêm -est: the healthiest, the happiest, the easiest", "Eating vegetables every day makes you healthier. Minh is the happiest student in our class."], ["Tính từ dài (2 âm tiết trở lên): interesting, difficult, active, careful", "more + tính từ: more interesting, more difficult, more active", "the most + tính từ: the most interesting, the most difficult, the most active", "This is the most interesting film I have ever watched about healthy living."], ["Tính từ bất quy tắc (học thuộc, không theo quy tắc trên)", "good → better; bad → worse; far → farther / further; many / much → more; little → less", "good → the best; bad → the worst; far → the farthest / the furthest; many / much → the most; little → the least", "Today I feel better than yesterday. Of all the sports, swimming is the best for your whole body."]]}, {"caption": "Bảng 2 — Năm mẫu câu so sánh: hơn, nhất, bằng và kép — mẫu nào cũng phải viết đầy đủ cả công thức", "head": ["Dạng so sánh", "Công thức đầy đủ", "Khi dùng", "Ví dụ hoàn chỉnh"], "rows": [["So sánh hơn (comparative)", "Chủ ngữ + be / động từ + tính từ-er (tính từ ngắn) hoặc more + tính từ (tính từ dài) + than + người / vật được so sánh", "So sánh hai người hoặc hai vật với nhau; luôn nhớ có từ than", "Mai is more active than Lan. / A bicycle is slower than a motorbike."], ["So sánh nhất (superlative)", "Chủ ngữ + be + the + tính từ-est (tính từ ngắn) hoặc the most + tính từ (tính từ dài) + in / of + nhóm được so sánh", "So sánh một người / vật nổi bật nhất trong một nhóm từ ba trở lên; luôn phải có the, không dùng most chung với -est", "Hung is the tallest student in our class. / She is the most careful student of all."], ["So sánh bằng (as … as)", "Khẳng định: as + tính từ + as. Phủ định: not as + tính từ + as (có thể dùng not so + tính từ + as)", "Nói hai người / vật bằng nhau (dạng khẳng định) hoặc không bằng nhau (dạng phủ định)", "Exercise is as important as a good diet. / A bicycle is not as fast as a motorbike."], ["So sánh kép — ngày càng (double comparative, dạng 1)", "be getting / becoming + tính từ-er and tính từ-er (tính từ ngắn) hoặc more and more + tính từ (tính từ dài)", "Diễn tả một sự thay đổi tăng dần theo thời gian: ngày càng … hơn", "He is getting fitter and fitter every month. / The exercises are getting more and more difficult."], ["So sánh kép — càng … càng … (double comparative, dạng 2)", "The + dạng so sánh hơn + chủ ngữ + động từ, the + dạng so sánh hơn + chủ ngữ + động từ", "Diễn tả hai sự thay đổi đi cùng nhau: vế trước thay đổi thì vế sau thay đổi theo", "The more you practise, the healthier you will be. / The harder you train, the fitter you become."], ["Nhấn mạnh so sánh hơn bằng much / a lot / far", "much / a lot / far + dạng so sánh hơn + than", "Nhấn mạnh sự chênh lệch lớn trong so sánh hơn (hơn nhiều)", "After two months of training, she is much healthier than before."]]}]}, {"key": "future", "title": "Future forms — Will · Be going to · Hiện tại tiếp diễn", "formula": "will + V: quyết định ngay lúc nói, lời hứa, dự đoán · be going to + V: kế hoạch đã định trước, dự đoán có căn cứ ở hiện tại · hiện tại tiếp diễn (am/is/are + V-ing): lịch trình đã sắp xếp trong tương lai gần", "ex": ["Look at the dark clouds! It is going to rain soon.", "Our class is meeting a nutrition expert on Friday afternoon."], "wrong": "They will to visit the dentist next Tuesday.", "right": "They will visit the dentist next Tuesday.", "note": "Sau will và sau be going to luôn là động từ NGUYÊN MẪU (không thêm -s, không thêm 'to' sau will); lịch trình đã hẹn sẵn dùng hiện tại tiếp diễn.", "tables": [{"caption": "Bảng 1 — So sánh ba cách nói tương lai: will, be going to và hiện tại tiếp diễn — mỗi cách dùng một hàng riêng", "head": ["Cách nói tương lai", "Công thức đầy đủ", "Cách dùng", "Dấu hiệu nhận biết", "Ví dụ hoàn chỉnh"], "rows": [["will — quyết định ngay lúc nói", "Chủ ngữ + will + động từ nguyên mẫu (will không thay đổi với mọi chủ ngữ: I / you / he / she / it / we / they đều dùng will)", "Quyết định được đưa ra ngay tại thời điểm nói, không có kế hoạch từ trước", "Tình huống xảy ra bất ngờ ngay trước mắt; người nói phản ứng tức thì", "The bag is too heavy for you. I'll carry it for you."], ["will — lời hứa", "Chủ ngữ + will + động từ nguyên mẫu; phủ định: will not (won't) + động từ nguyên mẫu", "Hứa sẽ làm hoặc không làm điều gì", "I promise … (Tôi hứa …)", "I promise I will do exercise every morning."], ["will — dự đoán theo suy nghĩ, ý kiến", "Chủ ngữ + will + động từ nguyên mẫu", "Dự đoán tương lai dựa trên suy nghĩ hoặc niềm tin của người nói, chưa có dấu hiệu rõ ràng ở hiện tại", "I think …, I believe …, I'm sure …, probably (có lẽ), maybe (có thể)", "I believe I will finish the race faster than last year."], ["be going to — kế hoạch đã định trước", "I + am going to + động từ nguyên mẫu; he / she / it + is going to + động từ nguyên mẫu; you / we / they + are going to + động từ nguyên mẫu", "Kế hoạch, dự định đã được quyết định từ trước lúc nói", "Việc đã lên kế hoạch, đã chuẩn bị; thường đi với tomorrow, next week, this weekend", "I am going to join the gym next week. / Nam is going to visit the doctor tomorrow."], ["be going to — dự đoán có căn cứ ở hiện tại", "am / is / are going to + động từ nguyên mẫu (chia be theo chủ ngữ như hàng trên)", "Dự đoán điều sắp xảy ra dựa trên dấu hiệu đang nhìn thấy ở hiện tại", "Look! / Watch out! — có dấu hiệu rõ ràng ngay trước mắt", "Watch out! You are going to fall. / Look at those black clouds! It is going to rain."], ["Hiện tại tiếp diễn — lịch trình đã sắp xếp", "I + am + động từ thêm -ing; he / she / it + is + động từ thêm -ing; you / we / they + are + động từ thêm -ing", "Sự việc trong tương lai gần đã được sắp xếp cố định như một lịch trình (đã hẹn, đã đặt vé, có trong kế hoạch chính thức)", "Có thời gian tương lai cụ thể: tomorrow morning, tonight, next Monday; việc đã được sắp xếp chắc chắn", "We are having a health check tomorrow morning. / Our class is holding a 'Health Day' this Saturday."]]}, {"caption": "Bảng 2 — Những lỗi sai thường gặp với các cách nói tương lai (nhìn câu sai để tránh)", "head": ["Lỗi thường gặp", "Câu sai", "Câu đúng và vì sao"], "rows": [["Thêm -s vào động từ sau will", "She will goes to the doctor tomorrow.", "She will go to the doctor tomorrow. — Sau will luôn là động từ nguyên mẫu, không thêm -s."], ["Thêm to sau will", "They will to join the running club.", "They will join the running club. — Sau will không có to."], ["Quên động từ be trong be going to", "I going to visit the doctor tomorrow.", "I am going to visit the doctor tomorrow. — Be going to phải có đủ am / is / are chia theo chủ ngữ."], ["Chia động từ sau be going to", "Nam is going to visits the doctor tomorrow.", "Nam is going to visit the doctor tomorrow. — Sau be going to luôn là động từ nguyên mẫu."], ["Quên -ing trong hiện tại tiếp diễn chỉ tương lai", "We are have a health check tomorrow morning.", "We are having a health check tomorrow morning. — Hiện tại tiếp diễn phải có am / is / are + động từ thêm -ing."]]}, {"caption": "Bảng 3 — Will, be going to hay hiện tại tiếp diễn? Nhìn tình huống mà chọn", "head": ["Tình huống", "Dùng cách nào", "Vì sao", "Ví dụ hoàn chỉnh"], "rows": [["Bạn quyết định giúp ai đó ngay lúc đang nói", "will + động từ nguyên mẫu", "Chưa có kế hoạch từ trước, quyết định nảy ra tức thì", "Your bag looks heavy. I will carry it to the classroom for you."], ["Bạn hứa với ai đó", "will + động từ nguyên mẫu", "Lời hứa hướng về tương lai, thường đi với I promise", "I promise I will drink two litres of water every day this week."], ["Bạn đã mua vé, đã đặt chỗ, đã chuẩn bị xong", "be going to + động từ nguyên mẫu", "Kế hoạch đã định trước lúc nói, đã có sự chuẩn bị", "We bought our tickets yesterday, so we are going to watch the school volleyball match on Saturday."], ["Bạn nhìn thấy dấu hiệu rõ ràng ngay trước mắt", "be going to + động từ nguyên mẫu", "Dự đoán có căn cứ ở hiện tại, không phải phỏng đoán vu vơ", "Look at those grey clouds over the field! It is going to rain before lunch."], ["Lịch học, lịch hẹn, vé đã ghi sẵn giờ giấc", "hiện tại tiếp diễn (am / is / are + V-ing)", "Việc đã được sắp xếp cố định như một lịch trình", "Our class is visiting the dentist at half past eight tomorrow morning."], ["Bạn đoán theo suy nghĩ, chưa có dấu hiệu rõ", "will + động từ nguyên mẫu (thường đi với I think / I believe)", "Dự đoán dựa trên niềm tin, chưa có bằng chứng trước mắt", "I think our team will win the fun run next Sunday."]]}]}], "diag": [{"q": "If Linh skips breakfast in the morning, she ___ hungry before lunch.", "o": ["will feel", "feels", "felt", "feeling"], "a": 0, "e": "Mệnh đề chính của điều kiện loại 1 dùng will + động từ nguyên mẫu: will feel."}, {"q": "Bao decided to ___ after his dentist warned him about his teeth.", "o": ["work out daily", "take up sweets", "look after his bike", "give up sweets"], "a": 3, "e": "'Give up' = từ bỏ một thói quen xấu. Các đáp án khác không hợp nghĩa."}, {"q": "Of all the drinks on the table, plain water is ___ for your body.", "o": ["a healthier choice", "the healthiest choice", "a more healthy choice", "a healthy choice"], "a": 1, "e": "Có 'of all' → so sánh nhất; dạng nhất của healthy là the healthiest."}, {"q": "Watch out! The glass is near the edge of the table — it ___.", "o": ["falls off", "fell off", "is about to fall off", "is falling off"], "a": 2, "e": "Việc sắp xảy ra ngay trước mắt → 'is about to' (sắp sửa) diễn tả điều sắp xảy ra, gần nghĩa với be going to."}, {"q": "If your throat hurts, you ___ and rest your voice.", "o": ["should drink warm water", "should to drink warm water", "should drinks warm water", "should drinking warm water"], "a": 0, "e": "Sau động từ khuyết thiếu should luôn dùng động từ nguyên mẫu: should drink."}], "guided": [{"q": "If the sun ___ strong tomorrow afternoon, our team will train under the trees.", "o": ["shines", "will shine", "shone", "shine"], "a": 0, "e": "Mệnh đề If ở hiện tại đơn; chủ ngữ 'the sun' số ít → shines.", "rule": "cond1"}, {"q": "If you want to sleep well tonight, you ___ your tablet an hour before bed.", "o": ["must to turn off", "must turn off", "must turns off", "must turning off"], "a": 1, "e": "Diễn tả sự cần thiết bằng must + động từ nguyên mẫu: must turn.", "rule": "cond1"}, {"q": "If Khoa ___ his phone on all night, his eyes will hurt in the morning.", "o": ["keep", "will keep", "keeps", "kept"], "a": 2, "e": "Mệnh đề If ở hiện tại đơn; 'Khoa' là chủ ngữ số ít → keeps.", "rule": "cond1"}, {"q": "My aunt ___ at the new pool in June and now she goes there every Sunday.", "o": ["gave up swimming", "put on weight", "cut down on swimming lessons", "took up swimming"], "a": 3, "e": "'Take up' = bắt đầu một hoạt động mới (bơi lội).", "rule": "phrasal3"}, {"q": "Doctors say teenagers should ___ fried snacks if they want to keep a healthy weight.", "o": ["cut down on all of them", "look after them", "get over them", "stay up with them"], "a": 0, "e": "'Cut down on' = cắt giảm (đồ chiên rán — 'them' thay cho fried snacks).", "rule": "phrasal3"}, {"q": "After two weeks in bed with flu, An finally ___ and returned to school.", "o": ["worked out at home", "got over his illness", "took up jogging", "put on weight"], "a": 1, "e": "'Get over' = khỏi bệnh, vượt qua một căn bệnh.", "rule": "phrasal3"}, {"q": "The ___ you go to bed, the more awake you feel during your first lesson.", "o": ["early", "earliest", "earlier", "more early"], "a": 2, "e": "Cấu trúc so sánh kép: The + so sánh hơn…, the + so sánh hơn… (the earlier).", "rule": "compmix"}, {"q": "Cooking at home is ___ buying fast food every day.", "o": ["a more healthy habit", "a healthy habit", "the healthiest habit", "a healthier habit"], "a": 3, "e": "So sánh hơn của healthy → healthier (đổi y thành i rồi thêm -er).", "rule": "compmix"}, {"q": "No fruit in our garden is ___ the mangoes from Uncle Tam's farm.", "o": ["as sweet as", "sweeter than", "the sweetest", "more sweet"], "a": 0, "e": "Hai vật được đối chiếu ngang nhau → as + tính từ + as: as sweet as.", "rule": "compmix"}, {"q": "I have already bought tickets, so my family ___ the new sports centre this Saturday.", "o": ["visits", "are going to explore", "visited", "visit"], "a": 1, "e": "Kế hoạch đã định trước và đã mua vé → be going to + động từ nguyên mẫu.", "rule": "future"}, {"q": "The school nurse ___ a talk about healthy teeth at nine o'clock tomorrow morning. It is on the timetable.", "o": ["gave", "gives", "is giving", "give"], "a": 2, "e": "Lịch trình đã sắp xếp cố định (có trong thời khóa biểu) → hiện tại tiếp diễn chỉ tương lai: is giving.", "rule": "future"}, {"q": "Don't worry about the heavy box — I ___ it upstairs for you right now.", "o": ["carry", "carries", "carried", "will carry"], "a": 3, "e": "Quyết định đưa ra ngay lúc nói → will + động từ nguyên mẫu: will carry.", "rule": "future"}], "blockWr": {"cond1": [{"cue": "Drink a glass of milk before bed and you will sleep better. (Rewrite the sentence with 'If')", "model": "If you drink a glass of milk before bed, you will sleep better.", "accept": ["if you drink a glass of milk before bed you will sleep better"], "e": "Điều kiện loại 1: If + hiện tại đơn (drink), mệnh đề chính giữ will + V."}, {"cue": "Go out in the sun without a hat and you will get sunburn. (Rewrite the sentence with 'If … should')", "model": "If you go out in the sun, you should wear a hat.", "accept": ["if you go out in the sun you should wear a hat"], "e": "Điều kiện loại 1 vẫn giữ should ở mệnh đề chính để đưa lời khuyên."}], "phrasal3": [{"cue": "He stopped drinking sweet tea in the evening last month. (Rewrite the sentence with 'give up')", "model": "He gave up drinking sweet tea in the evening last month.", "accept": ["he gave up drinking sweet tea in the evening last month", "he gave up sweet tea in the evening last month"], "e": "'Stop doing something' = give up + V-ing; quá khứ của give là gave."}, {"cue": "She began learning to cook healthy meals in January. (Rewrite the sentence with 'take up')", "model": "She took up cooking healthy meals in January.", "accept": ["she took up cooking healthy meals in january"], "e": "'Start a new activity' = take up + V-ing; quá khứ của take là took."}], "compmix": [{"cue": "No sport at our school is more popular than football. (Rewrite the sentence with 'the most popular')", "model": "Football is the most popular sport at our school.", "accept": ["football is the most popular sport at our school"], "e": "Đảo so sánh hơn thành so sánh nhất: the most + tính từ dài; đừng quên 'the'."}], "future": [{"cue": "I have already planned to cycle around the lake with my cousins on Sunday. (Rewrite the sentence with 'be going to')", "model": "I am going to cycle around the lake with my cousins on Sunday.", "accept": ["i am going to cycle around the lake with my cousins on sunday"], "e": "Kế hoạch đã quyết định trước lúc nói → be going to + động từ nguyên mẫu."}]}, "ts10mcq": [{"q": "If you ___ your hands before meals, germs may make you ill.", "o": ["don't wash", "doesn't wash", "won't wash", "not wash"], "a": 0, "e": "Mệnh đề If ở hiện tại đơn; chủ ngữ 'you' → don't + động từ nguyên mẫu."}, {"q": "The nurse is ___ the sick boy while his parents are away.", "o": ["giving up on sweets", "looking after him", "taking up yoga", "putting on weight"], "a": 1, "e": "'Look after' = trông nom, chăm sóc em trong lúc bố mẹ đi vắng."}, {"q": "This year, our school garden is ___ last year because students water the plants every day.", "o": ["green", "the greenest", "greener", "more green"], "a": 2, "e": "So sánh hơn của tính từ ngắn green → greener (so sánh với năm ngoái)."}, {"q": "The dentist ___ Khoa's teeth at half past eight tomorrow. His mother booked it last week.", "o": ["checks", "checked", "check", "is checking"], "a": 3, "e": "Cuộc hẹn đã đặt sẵn cho ngày mai → hiện tại tiếp diễn chỉ tương lai: is checking."}, {"q": "If Nam feels stressed before a test, he ___ for ten minutes.", "o": ["should listen to soft music", "should to listen to soft music", "should listens to soft music", "should listening to soft music"], "a": 0, "e": "Sau should luôn là động từ nguyên mẫu, không thêm -s hay 'to': should listen."}, {"q": "Look at the sky! Those grey clouds mean it ___ rain this afternoon.", "o": ["rains", "is going to rain", "rained", "rain"], "a": 1, "e": "Dự đoán dựa trên dấu hiệu đang nhìn thấy (mây xám) → be going to + V."}], "ts10wr": [{"cue": "Brush your teeth after meals and you will avoid toothache. (Rewrite the sentence with 'If')", "model": "If you brush your teeth after meals, you will avoid toothache.", "accept": ["if you brush your teeth after meals you will avoid toothache"], "e": "Điều kiện loại 1: If + hiện tại đơn (brush), mệnh đề chính giữ will + V."}, {"cue": "My cousin stopped staying up late in March. (Rewrite the sentence with 'give up')", "model": "My cousin gave up staying up late in March.", "accept": ["my cousin gave up staying up late in march"], "e": "'Stop doing something' = give up + V-ing; quá khứ của give là gave."}, {"cue": "Cycling is healthier than driving a motorbike to school. (Rewrite the sentence with 'not as … as')", "model": "Driving a motorbike to school is not as healthy as cycling.", "accept": ["driving a motorbike to school is not as healthy as cycling"], "e": "Đảo chiều so sánh: A khỏe hơn B → B không khỏe bằng A: not as + adj + as."}, {"cue": "Lan has decided to learn first aid this summer. (Rewrite the sentence with 'be going to')", "model": "Lan is going to learn first aid this summer.", "accept": ["lan is going to learn first aid this summer"], "e": "Kế hoạch đã định trước → be going to + động từ nguyên mẫu."}], "fix": [{"q": "Choose the sentence with NO grammar mistake.", "o": ["If you practise every day, you will improve quickly.", "If you will practise every day, you will improve quickly.", "If you practises every day, you will improve quickly.", "If you practise every day, you will improving quickly."], "a": 0, "e": "Lỗi: dùng 'will' ngay sau If, hoặc chia sai động từ. Mệnh đề If phải ở hiện tại đơn: If you practise…"}, {"q": "Find the sentence that has no grammar error.", "o": ["She took up dancing to keep her body flexible.", "She took up to dancing to keep her body flexible.", "She took up dance to keep her body flexible.", "She took up dancing for keep her body flexible."], "a": 0, "e": "Lỗi: 'take up' đi với V-ing (dancing), không thêm 'to'; 'for keep' sai, phải dùng 'to keep'."}, {"q": "Which sentence is correct?", "o": ["Yoga is most relaxing than running for many beginners.", "Yoga is more relaxing than running for many beginners.", "Yoga is the more relaxing than running for many beginners.", "Yoga is relaxingest than running for many beginners."], "a": 1, "e": "Lỗi: so sánh hơn của tính từ dài relaxing là 'more relaxing', không dùng 'most' hay '-est'."}, {"q": "Choose the sentence without any mistake.", "o": ["We are meet our coach at the gym at six this evening.", "We is meeting our coach at the gym at six this evening.", "We are meeting our coach at the gym at six this evening.", "We are meeting our coach at the gym at six this yesterday."], "a": 2, "e": "Lỗi: hiện tại tiếp diễn phải có be + V-ing ('are meeting'), và 'this evening' mới hợp thì tương lai."}, {"q": "Pick the correct sentence.", "o": ["He cut down in fried food and feels much lighter now.", "He cut down at fried food and feels much lighter now.", "He cut down from fried food and feels much lighter now.", "He cut down on fried food and feels much lighter now."], "a": 3, "e": "Lỗi: sai giới từ của cụm động từ. 'Cut down on' luôn đi với 'on'."}], "reading": {"title": "Khoa's Seven-Day Sleep Challenge", "text": "Khoa is fourteen years old, and he loves watching short videos on his phone. Until last month, he often scrolled until midnight, so he could hardly stay awake in his morning lessons. His maths marks dropped. One day, his PE teacher, Mr Hung, asked him a simple question: 'If you change one evening habit, which will you change first?' Khoa decided to try a seven-day sleep challenge.<br><br>The rules were simple. Khoa had to put his phone in a box at half past nine, read for twenty minutes, and go to bed before ten o'clock. He also cut down on sweet tea and drank plain water instead. In the morning, he took up a jog around the park with his father. After three days, he felt stronger, and his mornings became easier and easier. 'If I sleep for eight hours, I can remember my lessons much better,' he told his best friend Bao.<br><br>Next Sunday, Khoa's class is going to hold a sports morning, and he is going to join the three-kilometre fun run. His teacher believes he will complete it in a shorter time than last year because his sleep routine is much better now. His advice to other teenagers is simple: go to bed at the same time every night, and you will get over your tired mornings sooner than you think.", "qs": [{"q": "What does the passage mainly tell us about Khoa?", "o": ["How Khoa tried a one-week sleep challenge and felt better", "Why short videos are the most popular hobby for teenagers", "The history of sports mornings at Khoa's school", "How Mr Hung teaches maths in the morning"], "a": 0, "e": "Toàn bài kể về việc Khoa thử thách ngủ sớm trong một tuần và cảm thấy khỏe hơn."}, {"q": "According to the passage, how many hours does Khoa sleep each night now?", "o": ["Eight hours", "Six hours", "Nine hours", "Ten hours"], "a": 0, "e": "Trong bài: 'If I sleep for eight hours, I can remember my lessons much better.'"}, {"q": "Which sentence is NOT true about Khoa, according to the passage?", "o": ["Khoa put his phone in a box before bed.", "Khoa stopped drinking plain water in the evening.", "Khoa now sleeps for eight hours each night.", "Khoa took up a short morning jog with his father."], "a": 1, "e": "Khoa uống nước lọc thay cho trà ngọt (drank plain water instead) — không phải bỏ nước lọc."}, {"q": "The word 'routine' in 'his sleep routine is much better now' is closest in meaning to ______.", "o": ["accident", "school subject", "daily habit", "sports prize"], "a": 2, "e": "'Routine' = thói quen hằng ngày — gần nghĩa nhất với 'daily habit'."}, {"q": "The word 'it' in 'he will complete it in a shorter time than last year' refers to ______.", "o": ["the school yard", "the sleep challenge", "his phone", "the three-kilometre fun run"], "a": 3, "e": "'It' thay cho 'the three-kilometre fun run' ở vế trước: Khoa sẽ hoàn thành cuộc chạy trong thời gian ngắn hơn năm ngoái."}]}, "mini": [{"q": "If the rain ___ before lunch, we will walk to the market together.", "o": ["stops", "will stop", "stopped", "stop"], "a": 0, "e": "Mệnh đề If ở hiện tại đơn; chủ ngữ 'the rain' số ít → stops."}, {"q": "To keep her heart healthy, Grandma ___ every afternoon.", "o": ["gave up gardening", "took up gardening", "put on weight", "stayed up late"], "a": 1, "e": "'Take up' = bắt đầu một hoạt động mới (làm vườn)."}, {"q": "Among all the morning activities, stretching is ___ for beginners.", "o": ["easy", "easier", "the easiest", "more easy"], "a": 2, "e": "Có 'among all' → so sánh nhất; dạng nhất của easy là the easiest."}, {"q": "We have a ticket and a plan, so we ___ the new swimming pool on Sunday morning.", "o": ["try", "tried", "trying", "are going to try"], "a": 3, "e": "Kế hoạch đã định trước, đã có vé → be going to + động từ nguyên mẫu."}, {"q": "If you eat breakfast slowly, you ___ less likely to feel sick during lessons.", "o": ["will be", "are", "were", "be"], "a": 0, "e": "Mệnh đề chính của điều kiện loại 1 dùng will + động từ nguyên mẫu: will be."}, {"q": "Bao's cough lasted a week, but at last he ___ and came back to training.", "o": ["worked out every day", "got over his cough", "looked after his sister", "cut down on sweet snacks"], "a": 1, "e": "'Get over' = khỏi (bệnh), vượt qua một căn bệnh."}, {"q": "Our school ___ a first-aid course for students next Friday. The posters are already on the wall.", "o": ["held", "holds", "is running", "hold"], "a": 2, "e": "Sự kiện đã sắp xếp sẵn cho thứ Sáu tới → hiện tại tiếp diễn chỉ tương lai: is running."}, {"q": "Fresh fruit is ___ canned fruit because it has no added sugar.", "o": ["better for you than", "the best for you", "as good for you as", "more better for you"], "a": 0, "e": "So sánh hơn của good là better than; 'more better' sai vì dùng cả more lẫn dạng bất quy tắc."}, {"q": "If your eyes feel dry, you ___.", "o": ["should not rest them", "should rest them", "should to rest them", "should resting them"], "a": 1, "e": "Lời khuyên: should + động từ nguyên mẫu (rest)."}, {"q": "Look! The little boy is riding his bike towards a puddle. He ___.", "o": ["falls in", "fell in", "is falling in", "is about to fall in"], "a": 3, "e": "Việc sắp xảy ra ngay trước mắt → 'is about to' (sắp sửa), gần nghĩa với be going to."}], "remember3": ["⚠️ Sau 'If' KHÔNG dùng will: mệnh đề If ở hiện tại đơn (If you sleep early…) — will / can / may / should / must nằm ở mệnh đề chính.", "⚠️ 'Cut down on' luôn có 'on'; 'give up' và 'take up' đi với danh từ hoặc V-ing (give up smoking, take up jogging) — đừng thêm 'to' sau các cụm này.", "⚠️ So sánh nhất luôn có 'the' (the healthiest, the most popular); sau will và be going to là động từ nguyên mẫu, còn lịch trình đã hẹn sẵn thì dùng hiện tại tiếp diễn."]};
+const state = { diag:{score:0,done:0}, guided:{score:0}, bwr:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, rd:{score:0}, mini:{score:0} };
+const BWR_TOTAL = Object.values(DATA.blockWr).reduce(function(n, arr){ return n + arr.length; }, 0);
+const TOTAL = DATA.guided.length + BWR_TOTAL + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.reading.qs.length + DATA.mini.length;
+
+document.getElementById('hTitle').textContent = '🛟 ' + DATA.title;
+document.getElementById('hSub').textContent = DATA.subtitle;
+document.getElementById('rdTitle').textContent = DATA.reading.title;
+document.getElementById('rdText').innerHTML = DATA.reading.text;
+
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function totalScore(){ return state.guided.score + state.bwr.score + state.ts.score + state.wr.score + state.fix.score + state.rd.score + state.mini.score; }
+function updTotal(){ document.getElementById('totalChip').textContent = totalScore() + ' / ' + TOTAL; }
+
+function makeMCQ(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  let html = '<div class="qtext">' + numLabel + '. ' + it.q + '</div><div class="opts">';
+  it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
+  html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div><div class="explain"></div>';
+  div.innerHTML = html;
+  let sel = -1, checked = false;
+  const optBtns = div.querySelectorAll('.opt');
+  optBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(checked) return;
+      sel = parseInt(b.dataset.j, 10);
+      optBtns.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    if(sel < 0){ alert('Chọn một đáp án trước đã nhé!'); return; }
+    checked = true;
+    const ok = sel === it.a;
+    if(ok) state[secKey].score++;
+    optBtns.forEach(function(b, j){
+      b.disabled = true;
+      if(j === it.a) b.classList.add('correct');
+      else if(j === sel) b.classList.add('wrong');
+    });
+    const ex = div.querySelector('.explain');
+    ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
+    ex.classList.add('show');
+    this.disabled = true;
+    if(secKey === 'diag'){
+      state.diag.done++;
+      if(state.diag.done === DATA.diag.length){
+        document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
+      }
+    }
+    updTotal();
+  });
+  return div;
+}
+
+function makeWriting(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  div.innerHTML = '<div class="qtext">' + numLabel + '. ' + it.cue + '</div>' +
+    '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
+    '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
+    '<div class="model"></div><div class="explain"></div>';
+  let checked = false;
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    const v = norm(div.querySelector('.wrInput').value);
+    if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
+    checked = true;
+    const ok = it.accept.map(norm).indexOf(v) >= 0;
+    if(ok) state[secKey].score++;
+    const m = div.querySelector('.model');
+    m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
+    m.classList.add('show');
+    const ex = div.querySelector('.explain');
+    ex.textContent = it.e; ex.classList.add('show');
+    this.disabled = true;
+    div.querySelector('.wrInput').disabled = true;
+    updTotal();
+  });
+  return div;
+}
+
+function renderBlocks(){
+  const box = document.getElementById('blockBox');
+  DATA.cards.forEach(function(c, ci){
+    const fc = document.createElement('div'); fc.className = 'fcard';
+    let html = '<h3>Thẻ ' + (ci+1) + ' — ' + c.title + '</h3>';
+    if(c.tables && c.tables.length){
+      c.tables.forEach(function(t){
+        html += '<div class="gtableWrap"><div class="gtableCap">📋 ' + t.caption + '</div><table class="gtable"><thead><tr>' +
+          t.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          t.rows.map(function(r){ return '<tr>' + r.map(function(cell){ return '<td>' + cell + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div>';
+      });
+    } else {
+      html += '<div class="formula">' + c.formula + '</div>';
+    }
+    c.ex.forEach(function(e){ html += '<div class="ex">✅ ' + e + '</div>'; });
+    html += '<div class="ex"><span class="wrong">✗ ' + c.wrong + '</span> → <span class="right">✓ ' + c.right + '</span></div>';
+    html += '<div class="note">💡 ' + c.note + '</div>';
+    fc.innerHTML = html;
+    box.appendChild(fc);
+    const key = c.key;
+    const gItems = DATA.guided.filter(function(q){ return q.rule === key; });
+    if(gItems.length){
+      const lab = document.createElement('div'); lab.className = 'blockLabel';
+      lab.textContent = '✏️ Luyện ngay — ' + c.title;
+      box.appendChild(lab);
+      gItems.forEach(function(it, i){ box.appendChild(makeMCQ(it, 'guided', i+1)); });
+    }
+    const wItems = (DATA.blockWr && DATA.blockWr[key]) || [];
+    if(wItems.length){
+      const lab2 = document.createElement('div'); lab2.className = 'blockLabel';
+      lab2.textContent = '✍️ Viết lại câu — ' + c.title;
+      box.appendChild(lab2);
+      wItems.forEach(function(it, i){ box.appendChild(makeWriting(it, 'bwr', i+1)); });
+    }
+  });
+}
+
+function renderInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeMCQ(it, secKey, i+1)); });
+}
+function renderWritingInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeWriting(it, secKey, i+1)); });
+}
+
+function buildReport(){
+  const name = document.getElementById('stuName').value.trim() || 'Hải Thụy';
+  document.getElementById('rpName').textContent = name;
+  document.getElementById('rpDiag').textContent = state.diag.score + ' / ' + DATA.diag.length;
+  document.getElementById('rpGuided').textContent = state.guided.score + ' / ' + DATA.guided.length;
+  document.getElementById('rpBwr').textContent = state.bwr.score + ' / ' + BWR_TOTAL;
+  document.getElementById('rpTs').textContent = state.ts.score + ' / ' + DATA.ts10mcq.length;
+  document.getElementById('rpWr').textContent = state.wr.score + ' / ' + DATA.ts10wr.length;
+  document.getElementById('rpFix').textContent = state.fix.score + ' / ' + DATA.fix.length;
+  document.getElementById('rpRd').textContent = state.rd.score + ' / ' + DATA.reading.qs.length;
+  document.getElementById('rpMini').textContent = state.mini.score + ' / ' + DATA.mini.length;
+  const t = totalScore();
+  document.getElementById('rpTotal').textContent = t + ' / ' + TOTAL;
+  const pct = t / TOTAL;
+  document.getElementById('rpMsg').textContent = pct >= 0.85 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (pct >= 0.65 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (pct >= 0.45 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại từng thẻ lí thuyết và làm lại từng phần nhé 🛟'));
+  document.getElementById('rpRemember').innerHTML = '<div style="font-weight:800;color:var(--bad)">3 LỖI CẦN NHỚ CỦA BÀI NÀY:</div>' + DATA.remember3.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  document.getElementById('reportCard').style.display = 'block';
+}
+
+renderInto('diagBox', DATA.diag, 'diag');
+renderBlocks();
+renderInto('ts10Box', DATA.ts10mcq, 'ts');
+renderWritingInto('ts10wrBox', DATA.ts10wr, 'wr');
+renderInto('fixBox', DATA.fix, 'fix');
+renderInto('rdBox', DATA.reading.qs, 'rd');
+renderInto('miniBox', DATA.mini, 'mini');
+updTotal();
+
+const sb = document.getElementById('scrollBtn');
+function updScrollBtn(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  sb.textContent = atBottom ? '⬆' : '⬇';
+}
+sb.addEventListener('click', function(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  window.scrollTo({ top: atBottom ? 0 : document.body.scrollHeight, behavior:'smooth' });
+});
+window.addEventListener('scroll', updScrollBtn);
+</script>
+</body>
+</html>
