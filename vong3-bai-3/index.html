@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Rescue — Hải Thụy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55; }
+  .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 60px; }
+  header.hero{ background:linear-gradient(135deg,var(--indigo),#7c3aed); color:#fff; border-radius:20px; padding:26px 24px; box-shadow:0 10px 30px rgba(79,70,229,.35); }
+  header.hero h1{ font-size:30px; font-weight:800; line-height:1.25; }
+  header.hero p{ opacity:.92; margin-top:6px; font-size:17px; }
+  .nameRow{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .nameRow input{ flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px; border-radius:12px; border:none; }
+  .scoreBar{ position:sticky; top:0; z-index:5; margin:16px 0; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:10px 16px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-weight:700; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+  .scoreBar .chip{ background:var(--bg); border-radius:999px; padding:4px 14px; }
+  section{ background:var(--card); border-radius:18px; padding:22px; margin:18px 0; box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  section h2{ font-size:24px; color:var(--indigo-d); margin-bottom:6px; }
+  section .sub{ color:var(--muted); font-size:16.5px; margin-bottom:14px; }
+  .fcard{ border:2px solid var(--line); border-left:8px solid var(--indigo); border-radius:14px; padding:16px 18px; margin:12px 0; background:#fbfbff; }
+  .fcard h3{ font-size:20px; color:var(--indigo-d); margin-bottom:6px; }
+  .fcard .formula{ font-weight:700; background:#eef2ff; border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-line; }
+  .fcard .ex{ color:#334155; margin:4px 0; }
+  .fcard .wrong{ color:var(--bad); text-decoration:line-through; }
+  .fcard .right{ color:var(--good); font-weight:700; }
+  .fcard .note{ color:var(--muted); font-size:16.5px; margin-top:6px; }
+  .gtableWrap{ overflow-x:auto; margin:12px 0; }
+  .gtableCap{ font-weight:800; color:var(--indigo-d); font-size:17.5px; margin-bottom:6px; }
+  table.gtable{ width:100%; border-collapse:collapse; background:#fff; font-size:16.5px; line-height:1.5; }
+  table.gtable th{ background:var(--indigo); color:#fff; text-align:left; padding:9px 12px; font-size:16.5px; }
+  table.gtable td{ border:1.5px solid var(--line); padding:9px 12px; vertical-align:top; }
+  table.gtable tr:nth-child(even) td{ background:#f5f7ff; }
+  table.gtable td b{ color:var(--indigo-d); }
+  .blockLabel{ font-weight:800; color:var(--teal); margin:18px 0 4px; font-size:17px; text-transform:uppercase; letter-spacing:.4px; }
+  .q{ border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; }
+  .q .qtext{ font-weight:700; margin-bottom:10px; }
+  .opts{ display:grid; gap:8px; }
+  .opt{ text-align:left; font:inherit; font-size:18px; background:#f8fafc; border:2px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  .opt:hover{ border-color:var(--indigo); }
+  .opt.sel{ border-color:var(--indigo); background:#eef2ff; font-weight:700; }
+  .opt.correct{ border-color:var(--good); background:#f0fdf4; }
+  .opt.wrong{ border-color:var(--bad); background:#fef2f2; }
+  .opt:disabled{ cursor:default; opacity:.92; }
+  .qfoot{ margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button.btn{ font:inherit; font-weight:700; border:none; border-radius:10px; padding:9px 20px; cursor:pointer; background:var(--indigo); color:#fff; }
+  button.btn.teal{ background:var(--teal); } button.btn:disabled{ background:#cbd5e1; cursor:default; }
+  button.btn.tts{ background:#fff; color:var(--indigo-d); border:2px solid var(--indigo); padding:7px 14px; }
+  .explain{ display:none; margin-top:10px; background:#fffbeb; border:1.5px dashed #d97706; border-radius:10px; padding:10px 12px; font-size:17px; }
+  .explain.show{ display:block; }
+  .wrInput{ width:100%; font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; margin-top:8px; }
+  .model{ display:none; margin-top:8px; color:var(--good); font-weight:700; }
+  .model.show{ display:block; }
+  .passage{ background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:18px; margin-bottom:8px; }
+  .passage h3{ color:var(--indigo-d); margin-bottom:8px; }
+  .reportCard{ border:3px solid var(--indigo); border-radius:18px; padding:22px; background:#fbfbff; }
+  .reportCard h3{ text-align:center; color:var(--indigo-d); font-size:24px; }
+  .scoreRow{ display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1.5px dashed var(--line); font-weight:600; }
+  .scoreRow.total{ font-size:22px; color:var(--indigo-d); border-bottom:none; }
+  .remember{ background:#fef2f2; border:2px solid #fecaca; border-radius:14px; padding:14px 18px; margin-top:14px; }
+  .remember div{ margin:5px 0; font-weight:600; }
+  footer{ text-align:center; color:var(--muted); font-size:14.5px; margin-top:26px; }
+  #scrollBtn{ position:fixed; right:16px; bottom:16px; width:52px; height:52px; border-radius:50%; border:none; background:var(--indigo); color:#fff; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(79,70,229,.4); z-index:9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <div class="nameRow"><input id="stuName" type="text" placeholder="Họ và tên của em…"></div>
+  </header>
+  <div class="scoreBar">
+    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 0</span>
+    <span style="color:var(--muted);font-weight:600">Làm đúng ngay lần Check đầu tiên mới được điểm nhé!</span>
+  </div>
+  <section>
+    <h2>🔍 Phần 0 — Chẩn đoán nhanh</h2>
+    <p class="sub">5 câu kiểm tra nhanh để biết mình đang hổng chỗ nào. Phần này không tính vào điểm Grammar — cứ làm thật, sai cũng không sao!</p>
+    <div id="diagBox"></div>
+    <p class="sub" id="diagResult" style="font-weight:700;color:var(--indigo-d)"></p>
+  </section>
+  <section>
+    <h2>🃏 Phần 1 — Ôn từng điểm ngữ pháp</h2>
+    <p class="sub">Mỗi điểm ngữ pháp có: <b>bảng lí thuyết chi tiết → bài tập trắc nghiệm → viết lại câu</b>, học xong điểm nào luyện ngay điểm đó cho chắc. Bấm 🔊 để nghe đọc câu hỏi.</p>
+    <div id="blockBox"></div>
+  </section>
+  <section>
+    <h2>🎯 Phần 2 — Dạng đề Tuyển sinh 10</h2>
+    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu tổng hợp. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
+    <div id="ts10Box"></div>
+    <div id="ts10wrBox"></div>
+  </section>
+  <section>
+    <h2>🔧 Phần 3 — Sửa lỗi sai</h2>
+    <p class="sub">Mỗi câu dưới đây có MỘT lỗi ngữ pháp. Chọn phiên bản đã sửa đúng hoàn toàn.</p>
+    <div id="fixBox"></div>
+  </section>
+  <section>
+    <h2>📖 Phần 4 — Đọc hiểu</h2>
+    <p class="sub">Bài đọc này dùng chính các điểm ngữ pháp vừa ôn. Đọc kĩ rồi trả lời câu hỏi.</p>
+    <div class="passage"><h3 id="rdTitle"></h3><div id="rdText"></div>
+      <div class="qfoot"><button class="btn tts" onclick="speakPassage()">🔊 Nghe bài đọc</button><button class="btn tts" onclick="stopSpeak()">⏹ Dừng</button></div>
+    </div>
+    <div id="rdBox"></div>
+  </section>
+  <section>
+    <h2>🌀 Phần 5 — Mini-test tổng hợp</h2>
+    <p class="sub">10 câu trộn tất cả các điểm đã ôn. Cố gắng làm đúng ngay lần đầu!</p>
+    <div id="miniBox"></div>
+  </section>
+  <section>
+    <h2>🏅 Report Card</h2>
+    <p class="sub">Làm xong hết các phần, bấm nút để xem thẻ báo cáo rồi chụp màn hình gửi cho cô nhé.</p>
+    <button class="btn teal" onclick="buildReport()">Xem thẻ báo cáo</button>
+    <div class="reportCard" id="reportCard" style="display:none;margin-top:16px">
+      <h3>🌟 GRAMMAR REPORT 🌟</h3>
+      <div style="text-align:center;font-weight:700;margin:6px 0" id="rpName"></div>
+      <div class="scoreRow"><span>🔍 Chẩn đoán (không tính điểm)</span><span id="rpDiag"></span></div>
+      <div class="scoreRow"><span>✏️ Luyện trắc nghiệm theo điểm</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✍️ Viết lại câu theo điểm</span><span id="rpBwr"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — trắc nghiệm</span><span id="rpTs"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — viết lại câu</span><span id="rpWr"></span></div>
+      <div class="scoreRow"><span>🔧 Sửa lỗi sai</span><span id="rpFix"></span></div>
+      <div class="scoreRow"><span>📖 Đọc hiểu</span><span id="rpRd"></span></div>
+      <div class="scoreRow"><span>🌀 Mini-test tổng hợp</span><span id="rpMini"></span></div>
+      <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
+      <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
+      <div class="remember" id="rpRemember"></div>
+    </div>
+  </section>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</div>
+<button id="scrollBtn" title="Cuộn xuống">⬇</button>
+<script>
+const DATA = {"title": "Grammar Rescue — Vòng 3 · Bài 3 — Quantifiers, Prepositions & Linking Words", "subtitle": "Từ chỉ lượng · Giới từ · because/although/so · too/enough/so...that", "cards": [{"key": "quant1", "title": "Quantifiers — Từ chỉ lượng (some/any, much/many, few/little, enough)", "formula": "some + N (khẳng định, lời mời) · any + N (phủ định, câu hỏi) · much + N không đếm được · many + N đếm được số nhiều · a lot of + N (cả hai loại) · a few + N số nhiều · a little + N không đếm được · enough + N", "ex": ["Would you like some orange juice?", "I have a few close friends, so I never feel lonely."], "wrong": "How many money do you need for the school trip?", "right": "How much money do you need for the school trip?", "note": "money, homework, water, time là danh từ không đếm được nên dùng much/a little, không dùng many/a few. a few/a little nghĩa tích cực (có một ít, đủ dùng); few/little nghĩa tiêu cực (rất ít, gần như không có).", "tables": [{"caption": "Bảng 1 — some / any / much / many / a lot of", "head": ["Từ", "Dùng khi nào", "Ví dụ trọn câu (dịch)"], "rows": [["some + danh từ", "Câu khẳng định; lời mời, đề nghị (Would you like...? / Can I have...?)", "Would you like some orange juice? (Bạn có muốn uống một ít nước cam không?)"], ["any + danh từ", "Câu phủ định và câu hỏi thông thường", "There aren't any students in the library now. (Bây giờ không có học sinh nào trong thư viện.)"], ["much + danh từ không đếm được", "Câu phủ định, câu hỏi: much money / much homework / much water", "How much homework do you have tonight? (Tối nay bạn có bao nhiêu bài tập về nhà?)"], ["many + danh từ đếm được số nhiều", "Câu phủ định, câu hỏi: many students / many books", "How many students are there in your class? (Lớp bạn có bao nhiêu học sinh?)"], ["a lot of + danh từ (cả hai loại)", "Câu khẳng định, dùng được với danh từ đếm được và không đếm được", "She has a lot of English books at home. (Cô ấy có rất nhiều sách tiếng Anh ở nhà.)"], ["How much / How many", "How much + danh từ không đếm được; How many + danh từ số nhiều", "How much money do you need for the trip? (Bạn cần bao nhiêu tiền cho chuyến đi?)"]]}, {"caption": "Bảng 2 — (a) few / (a) little / enough", "head": ["Từ", "Dùng khi nào", "Ví dụ trọn câu (dịch)"], "rows": [["a few + danh từ số nhiều", "Một vài — nghĩa tích cực: có một ít, đủ dùng", "I have a few close friends, so I never feel lonely. (Tôi có một vài người bạn thân nên không bao giờ cảm thấy cô đơn.)"], ["few + danh từ số nhiều", "Rất ít, gần như không có — nghĩa tiêu cực", "Few students passed the difficult test. (Rất ít học sinh đậu bài kiểm tra khó đó.)"], ["a little + danh từ không đếm được", "Một ít — nghĩa tích cực: còn một ít, đủ dùng", "There is a little milk left in the bottle. (Trong chai còn một ít sữa.)"], ["little + danh từ không đếm được", "Rất ít, gần như không còn — nghĩa tiêu cực", "We have little time left, so please hurry. (Chúng ta còn rất ít thời gian nên hãy nhanh lên.)"], ["enough + danh từ", "Đủ cái gì: enough money / enough chairs / enough time", "Do we have enough chairs for everyone? (Chúng ta có đủ ghế cho mọi người không?)"], ["tính từ + enough", "Đủ tính chất nào: tall enough / old enough / cheap enough", "This book is cheap enough for me to buy. (Cuốn sách này đủ rẻ để tôi mua.)"]]}]}, {"key": "prep1", "title": "Prepositions — Giới từ thời gian & nơi chốn", "formula": "at + giờ (at 7 o'clock, at night) · on + thứ/ngày (on Monday, on 5 May) · in + tháng/năm/mùa/buổi (in June, in 2011, in the morning) · by + hạn chót · until + mốc kết thúc · arrive in + nơi lớn (thành phố, nước) · arrive at + nơi nhỏ (trường, ga, nhà)", "ex": ["Our English test is on Monday morning.", "We arrived in Da Lat last night and went to the hotel by bus."], "wrong": "We arrived to Da Lat last night.", "right": "We arrived in Da Lat last night.", "note": "arrive không đi với to. Cụm cố định phải học thuộc: interested in (thích), good at (giỏi về), afraid of (sợ), depend on (phụ thuộc vào). by Friday = trước/trễ nhất là thứ Sáu; until Friday = kéo dài cho đến thứ Sáu.", "tables": [{"caption": "Bảng 1 — Giới từ thời gian: in / on / at / by / until", "head": ["Giới từ", "Dùng với", "Ví dụ trọn câu (dịch)"], "rows": [["at", "Giờ cụ thể: at 7 o'clock, at half past six", "The lesson starts at seven o'clock. (Tiết học bắt đầu lúc bảy giờ.)"], ["at", "Cụm cố định: at night, at noon, at the weekend (Anh-Anh)", "My father often works at night. (Bố tôi thường làm việc vào ban đêm.)"], ["on", "Thứ, ngày cụ thể: on Monday, on 5 May, on Monday morning", "My English test is on Monday morning. (Bài kiểm tra tiếng Anh của tôi vào sáng thứ Hai.)"], ["in", "Tháng, năm, mùa: in June, in 2011, in summer", "She was born in 2011. (Cô ấy sinh năm 2011.)"], ["in", "Buổi trong ngày: in the morning / afternoon / evening", "We have English in the morning. (Chúng tôi học tiếng Anh vào buổi sáng.)"], ["by", "Hạn chót: trước hoặc trễ nhất vào mốc đó", "Please hand in your report by Friday at the latest. (Hãy nộp báo cáo trễ nhất vào thứ Sáu.)"], ["until", "Kéo dài cho đến khi/mốc đó mới dừng", "We stayed at the fair until noon. (Chúng tôi ở hội sách cho đến trưa.)"]]}, {"caption": "Bảng 2 — Giới từ nơi chốn và cụm cố định", "head": ["Giới từ / cụm", "Dùng với", "Ví dụ trọn câu (dịch)"], "rows": [["in + nơi lớn", "Thành phố, đất nước, vùng: in Da Lat, in Viet Nam", "She lives in Da Lat with her family. (Cô ấy sống ở Đà Lạt cùng gia đình.)"], ["at + nơi nhỏ / điểm cụ thể", "Trường, ga, nhà, cửa: at school, at the station, at home", "We met at the station at seven o'clock. (Chúng tôi gặp nhau ở ga lúc bảy giờ.)"], ["on + bề mặt / phương tiện công cộng", "on the table, on the bus, on the train, on the wall", "She read the story on the bus home. (Cô ấy đọc truyện trên xe buýt về nhà.)"], ["arrive in + nơi lớn", "arrive in + thành phố/đất nước (không dùng to)", "We arrived in Da Lat last night. (Chúng tôi đến Đà Lạt tối qua.)"], ["arrive at + nơi nhỏ", "arrive at + trường/ga/nhà/khách sạn", "We arrived at the station at seven o'clock. (Chúng tôi đến ga lúc bảy giờ.)"], ["interested in", "Quan tâm, thích cái gì", "He is interested in science. (Cậu ấy thích khoa học.)"], ["good at", "Giỏi về môn học/kĩ năng nào", "He is good at Maths. (Cậu ấy giỏi môn Toán.)"], ["afraid of", "Sợ cái gì/ai", "She is afraid of dogs. (Cô ấy sợ chó.)"]]}]}, {"key": "adverb1", "title": "Adverb clauses — because / although / so / but", "formula": "Because + S + V, S + V (nguyên nhân) · Although/Though + S + V, S + V (tương phản) · S + V, so + S + V (kết quả) · S + V, but + S + V (tương phản)", "ex": ["Because it rained heavily, we stayed at home.", "Although he is young, he plays the piano very well."], "wrong": "Although it was cold, but we went swimming.", "right": "Although it was cold, we went swimming.", "note": "Trong một câu chỉ dùng MỘT từ nối cho một quan hệ: đã có although thì không thêm but, đã có because thì không thêm so. because/although đứng đầu câu thì có dấu phẩy ở giữa; so/but đứng giữa hai mệnh đề, trước nó có dấu phẩy.", "tables": [{"caption": "Bảng 1 — because / although / though / so / but", "head": ["Từ nối", "Ý nghĩa và vị trí", "Ví dụ trọn câu (dịch)"], "rows": [["Because + S + V, S + V", "Nguyên nhân, đứng đầu câu, có dấu phẩy ở giữa", "Because it rained heavily, we stayed at home. (Vì mưa to nên chúng tôi ở nhà.)"], ["S + V because + S + V", "Nguyên nhân, đứng giữa câu, thường không có dấu phẩy trước because", "We stayed at home because it rained heavily. (Chúng tôi ở nhà vì mưa to.)"], ["Although/Though + S + V, S + V", "Tương phản (mặc dù), đứng đầu câu, có dấu phẩy ở giữa", "Although he is young, he plays the piano very well. (Mặc dù còn trẻ, cậu ấy chơi đàn piano rất giỏi.)"], ["S + V although/though + S + V", "Tương phản, đứng giữa câu", "He plays the piano very well although he is young. (Cậu ấy chơi đàn piano rất giỏi mặc dù còn trẻ.)"], ["S + V, so + S + V", "Kết quả (nên, vì vậy), đứng giữa hai mệnh đề, có dấu phẩy trước so", "It was raining heavily, so we stayed at home. (Trời mưa to nên chúng tôi ở nhà.)"], ["S + V, but + S + V", "Tương phản (nhưng), đứng giữa hai mệnh đề, có dấu phẩy trước but", "I like tea, but I don't like coffee. (Tôi thích trà nhưng không thích cà phê.)"]]}, {"caption": "Bảng 2 — Lỗi cấm: không dùng hai từ nối cùng một quan hệ", "head": ["Lỗi sai", "Cách sửa đúng", "Ví dụ đúng trọn câu (dịch)"], "rows": [["Although..., but... (sai)", "Bỏ but, chỉ giữ Although ở đầu câu", "Although it was cold, we went swimming. (Mặc dù trời lạnh, chúng tôi vẫn đi bơi.)"], ["Because..., so... (sai)", "Bỏ so, chỉ giữ Because ở đầu câu", "Because she was ill, she stayed at home. (Vì bị ốm nên cô ấy ở nhà.)"], ["Although... đổi sang but", "Bỏ Although, đặt but ở giữa hai mệnh đề", "She was tired, but she finished her homework. (Cô ấy mệt nhưng vẫn làm xong bài tập.)"], ["Because... đổi sang so", "Bỏ Because, đặt so trước mệnh đề kết quả", "She was ill, so she stayed at home. (Cô ấy bị ốm nên ở nhà.)"]]}]}, {"key": "tooenough", "title": "Too / enough / so...that / such...that", "formula": "too + adj + (for O) + to V (quá... nên không thể) · adj + enough + to V (đủ... để) · enough + N · so + adj/adv + that + S + V · such + (a/an) + adj + N + that + S + V", "ex": ["The bag is too heavy for me to carry.", "It was such an interesting story that I read it in one evening."], "wrong": "He is enough tall to reach the top shelf.", "right": "He is tall enough to reach the top shelf.", "note": "enough đứng SAU tính từ (tall enough) nhưng đứng TRƯỚC danh từ (enough money). so đi với tính từ/trạng từ đơn (so difficult that...); such đi với cụm danh từ (such a difficult test that...).", "tables": [{"caption": "Bảng 1 — too / enough", "head": ["Cấu trúc", "Ý nghĩa", "Ví dụ trọn câu (dịch)"], "rows": [["too + tính từ + to V", "Quá... nên không thể làm được", "This coffee is too hot to drink now. (Cà phê này quá nóng nên bây giờ chưa uống được.)"], ["too + tính từ + for O + to V", "Quá... đối với ai nên người đó không làm được", "The bag is too heavy for me to carry. (Cái túi quá nặng nên tôi không mang được.)"], ["tính từ + enough + to V", "Đủ... để làm được việc gì", "He is tall enough to reach the top shelf. (Cậu ấy đủ cao để với tới kệ trên cùng.)"], ["tính từ + enough + for O + to V", "Đủ... cho ai để làm việc gì", "The classroom is big enough for forty students. (Phòng học đủ lớn cho bốn mươi học sinh.)"], ["enough + danh từ (+ to V)", "Đủ cái gì để làm việc gì", "She doesn't have enough money to buy that dictionary. (Cô ấy không có đủ tiền để mua cuốn từ điển đó.)"], ["not + tính từ + enough + to V", "Chưa đủ... nên không làm được", "He is not old enough to drive a motorbike. (Cậu ấy chưa đủ tuổi để lái xe máy.)"]]}, {"caption": "Bảng 2 — so...that / such...that", "head": ["Cấu trúc", "Dùng khi nào", "Ví dụ trọn câu (dịch)"], "rows": [["so + tính từ + that + S + V", "Tính từ đứng một mình, không có danh từ ngay sau", "The test was so difficult that many students couldn't finish it. (Bài kiểm tra khó đến nỗi nhiều học sinh không làm xong.)"], ["so + trạng từ + that + S + V", "Trạng từ đứng một mình: so fast, so well, so hard", "He ran so fast that he won the race. (Cậu ấy chạy nhanh đến nỗi đã thắng cuộc đua.)"], ["such + a/an + tính từ + danh từ số ít + that", "Cụm danh từ đếm được số ít: such an interesting story", "It was such an interesting story that I read it in one evening. (Đó là một câu chuyện thú vị đến nỗi tôi đọc hết trong một buổi tối.)"], ["such + tính từ + danh từ số nhiều/không đếm được + that", "Không dùng a/an: such good books, such nice weather", "They were such good books that I bought two of them. (Đó là những cuốn sách hay đến nỗi tôi đã mua hai cuốn.)"], ["so many / so much + danh từ + that", "so many + danh từ số nhiều; so much + danh từ không đếm được", "There were so many books that she did not know which to choose. (Có nhiều sách đến nỗi cô ấy không biết chọn cuốn nào.)"], ["Phân biệt so và such", "so + tính từ/trạng từ; such + (a/an) + tính từ + danh từ", "The film was so boring that I fell asleep. (Bộ phim chán đến nỗi tôi ngủ gật.)"]]}]}], "diag": [{"q": "There aren't ___ students in the library now.", "o": ["some", "any", "much", "a little"], "a": 1, "e": "Câu phủ định (aren't) dùng any; students đếm được số nhiều nên không dùng much/a little."}, {"q": "My English test is ___ Monday morning.", "o": ["on", "in", "at", "by"], "a": 0, "e": "Thứ/ngày cụ thể dùng on: on Monday, on Monday morning."}, {"q": "___ he was very tired, he finished all his homework.", "o": ["Because", "So", "Although", "But"], "a": 2, "e": "Hai ý tương phản (mệt nhưng vẫn làm xong bài) nên dùng Although ở đầu câu."}, {"q": "The bag is too heavy for me ___.", "o": ["carry", "carrying", "carried", "to carry"], "a": 3, "e": "Cấu trúc too + adj + for O + to V: too heavy for me to carry."}, {"q": "She doesn't have ___ money to buy that dictionary.", "o": ["many", "few", "enough", "too"], "a": 2, "e": "enough + danh từ (enough money) nghĩa là đủ tiền; money không đếm được nên không dùng many/few."}], "guided": [{"q": "Would you like ___ tea?", "o": ["any", "some", "many", "few"], "a": 1, "e": "Lời mời (Would you like...?) dùng some dù là câu hỏi.", "rule": "quant1"}, {"q": "How ___ homework do you have tonight?", "o": ["many", "few", "much", "a few"], "a": 2, "e": "homework là danh từ không đếm được nên hỏi How much.", "rule": "quant1"}, {"q": "I have ___ close friends, so I never feel lonely.", "o": ["a few", "a little", "little", "much"], "a": 0, "e": "friends đếm được số nhiều và nghĩa tích cực (có một vài người bạn) nên dùng a few.", "rule": "quant1"}, {"q": "She was born ___ 2011.", "o": ["at", "on", "in", "by"], "a": 2, "e": "Năm dùng in: in 2011.", "rule": "prep1"}, {"q": "We arrived ___ the station at seven o'clock.", "o": ["in", "to", "on", "at"], "a": 3, "e": "arrive at + nơi nhỏ/cụ thể như the station; arrive không đi với to.", "rule": "prep1"}, {"q": "He is good ___ Maths, so he often helps his classmates.", "o": ["of", "at", "in", "on"], "a": 1, "e": "Cụm cố định good at = giỏi về môn/kĩ năng nào.", "rule": "prep1"}, {"q": "It was raining heavily, ___ we stayed at home.", "o": ["but", "although", "because", "so"], "a": 3, "e": "Mưa to là nguyên nhân, ở nhà là kết quả: mệnh đề kết quả nối bằng so.", "rule": "adverb1"}, {"q": "___ she was ill, she stayed at home yesterday.", "o": ["Because", "Although", "But", "So"], "a": 0, "e": "Ốm là nguyên nhân ở nhà nên dùng Because ở đầu câu.", "rule": "adverb1"}, {"q": "___ he is young, he plays the piano very well.", "o": ["Because", "So", "Although", "But"], "a": 2, "e": "Còn trẻ nhưng chơi đàn giỏi là hai ý tương phản nên dùng Although.", "rule": "adverb1"}, {"q": "He is tall ___ to reach the top shelf.", "o": ["too", "enough", "so", "such"], "a": 1, "e": "enough đứng sau tính từ: tall enough to reach.", "rule": "tooenough"}, {"q": "It was ___ a difficult test that many students couldn't finish it.", "o": ["so", "too", "enough", "such"], "a": 3, "e": "such + a/an + adj + danh từ số ít + that: such a difficult test that...", "rule": "tooenough"}, {"q": "This coffee is ___ hot to drink now.", "o": ["too", "enough", "such", "many"], "a": 0, "e": "too + adj + to V nghĩa là quá nóng nên chưa uống được.", "rule": "tooenough"}], "blockWr": {"quant1": [{"cue": "She has a lot of English books at home. (Rewrite the sentence with 'many'.)", "model": "She has many English books at home.", "accept": ["she has many english books at home"], "e": "books đếm được số nhiều nên a lot of có thể thay bằng many."}], "prep1": [{"cue": "We will finish the group project before Friday. (Rewrite the sentence with 'by'.)", "model": "We will finish the group project by Friday.", "accept": ["we will finish the group project by friday"], "e": "by + mốc thời gian nghĩa là trước/trễ nhất vào mốc đó, thay cho before trong câu này."}], "adverb1": [{"cue": "It rained heavily. We stayed at home. (Join the sentences with 'because'.)", "model": "Because it rained heavily, we stayed at home.", "accept": ["because it rained heavily we stayed at home", "we stayed at home because it rained heavily"], "e": "Mưa to là nguyên nhân nên dùng because; không thêm so vào cùng câu."}, {"cue": "He is young. He can play the piano very well. (Join the sentences with 'although'.)", "model": "Although he is young, he can play the piano very well.", "accept": ["although he is young he can play the piano very well", "although he is young he can play piano very well", "he can play the piano very well although he is young", "he can play piano very well although he is young"], "e": "Hai ý tương phản nên dùng although; đã có although thì không thêm but."}], "tooenough": [{"cue": "The bag is very heavy. I can't carry it. (Rewrite with 'too ... to'.)", "model": "The bag is too heavy for me to carry.", "accept": ["the bag is too heavy for me to carry"], "e": "too + adj + for O + to V: quá nặng nên tôi không mang được."}, {"cue": "He is tall. He can reach the top shelf. (Rewrite with 'enough'.)", "model": "He is tall enough to reach the top shelf.", "accept": ["he is tall enough to reach the top shelf"], "e": "adj + enough + to V: đủ cao để với tới kệ trên cùng."}]}, "ts10mcq": [{"q": "There is ___ milk left in the bottle, just half a glass.", "o": ["few", "a few", "a little", "many"], "a": 2, "e": "milk không đếm được và còn một ít (nghĩa tích cực) nên dùng a little."}, {"q": "Please hand in your report ___ Friday at the latest.", "o": ["by", "until", "in", "at"], "a": 0, "e": "by + mốc thời gian = trễ nhất vào mốc đó; có cụm at the latest làm dấu hiệu."}, {"q": "She was very tired, ___ she went to bed early.", "o": ["but", "although", "because", "so"], "a": 3, "e": "Mệt là nguyên nhân, đi ngủ sớm là kết quả nối bằng so."}, {"q": "The classroom is big enough ___ forty students.", "o": ["to", "for", "with", "of"], "a": 1, "e": "adj + enough + for + người/số lượng: big enough for forty students."}, {"q": "He is interested ___ science and reads about space every week.", "o": ["at", "of", "in", "on"], "a": 2, "e": "Cụm cố định interested in = quan tâm/thích cái gì."}, {"q": "Do we have ___ chairs for everyone in the class?", "o": ["too", "enough", "much", "little"], "a": 1, "e": "enough + danh từ số nhiều (enough chairs) = đủ ghế; much/little chỉ đi với danh từ không đếm được."}], "ts10wr": [{"cue": "The test was very difficult. Many students couldn't finish it. (Rewrite with 'so ... that'.)", "model": "The test was so difficult that many students couldn't finish it.", "accept": ["the test was so difficult that many students couldn't finish it", "the test was so difficult that many students could not finish it"], "e": "so + adj + that + mệnh đề kết quả: so difficult that..."}, {"cue": "Although she was tired, she finished her homework. (Rewrite the sentence with 'but'.)", "model": "She was tired, but she finished her homework.", "accept": ["she was tired but she finished her homework"], "e": "Bỏ although, nối hai mệnh đề tương phản bằng but ở giữa; không dùng cả hai cùng lúc."}, {"cue": "There isn't much water in the bottle. (Rewrite the sentence with 'a little'.)", "model": "There is a little water in the bottle.", "accept": ["there is a little water in the bottle", "there is only a little water in the bottle"], "e": "water không đếm được nên dùng a little (còn một ít nước)."}, {"cue": "Science interests him a lot. (Rewrite the sentence with 'interested in'.)", "model": "He is very interested in science.", "accept": ["he is very interested in science", "he is interested in science"], "e": "be interested in + danh từ: He is interested in science."}], "fix": [{"q": "Although it was cold, but we went swimming.", "o": ["Although it was cold, but we went swimming.", "Although it was cold, we went swimming.", "Because it was cold, but we went swimming.", "Although it was cold, so we went swimming."], "a": 1, "e": "Đã có although thì không thêm but hay so; câu đúng chỉ giữ although."}, {"q": "How many money do you need for the trip?", "o": ["How many money do you need for the trip?", "How much moneys do you need for the trip?", "How many moneys do you need for the trip?", "How much money do you need for the trip?"], "a": 3, "e": "money không đếm được, không thêm -s và hỏi bằng How much."}, {"q": "We arrived to Da Lat last night.", "o": ["We arrived in Da Lat last night.", "We arrived to Da Lat last night.", "We arrived Da Lat last night.", "We arrived on Da Lat last night."], "a": 0, "e": "arrive in + thành phố/nơi lớn; arrive không đi với to và không bỏ giới từ."}, {"q": "He is enough strong to lift the box.", "o": ["He is enough strong to lift the box.", "He is strong enough lift the box.", "He is strong enough to lift the box.", "He is too strong enough to lift the box."], "a": 2, "e": "enough đứng sau tính từ và cần to V: strong enough to lift."}, {"q": "I don't have some pens in my bag.", "o": ["I don't have no pens in my bag.", "I don't have any pens in my bag.", "I doesn't have any pens in my bag.", "I don't have some pens in my bag."], "a": 1, "e": "Câu phủ định dùng any; chủ ngữ I đi với don't, không dùng doesn't và không dùng phủ định kép."}], "reading": {"title": "A Busy Saturday at the Book Fair", "text": "<p>Last Saturday, Linh went to a book fair in the centre of her town with a few classmates. The fair was held in a large hall near the river, and many students from different schools were there. She arrived at the fair at eight o'clock in the morning because she wanted to buy some English storybooks. Although the fair was very crowded, Linh was happy. There were so many books that she did not know which ones to choose first.</p><p>Linh did not have much money, so she could only buy two books. One book was too expensive for her, but the other was cheap enough. It was such an interesting story that she read it on the bus home. Her friend Nam was interested in science, so he bought a book about space. He is good at Physics, but he still wants to learn more about the stars. By noon, the students were tired and hungry. They had a little time left, so they ate some sandwiches under a tree near the hall. Linh said, \"I don't have enough money for another book today, but I will come back next month.\" It was a short trip, but everyone learned a lot and had a wonderful time together.</p>", "qs": [{"q": "When did Linh arrive at the book fair?", "o": ["At noon", "In the afternoon", "At eight o'clock in the morning", "At night"], "a": 2, "e": "Bài đọc nói cô ấy đến hội sách lúc tám giờ sáng để mua sách truyện tiếng Anh."}, {"q": "Why could Linh only buy two books?", "o": ["There were too many books.", "She did not have much money.", "She arrived too late.", "She was not interested in books."], "a": 1, "e": "Bài đọc nói Linh không có nhiều tiền nên chỉ mua được hai cuốn."}, {"q": "What did Nam buy at the fair?", "o": ["An English storybook", "Some sandwiches", "An English dictionary", "A book about space"], "a": 3, "e": "Nam thích khoa học nên mua một cuốn sách về vũ trụ."}, {"q": "How did Linh feel at the crowded fair?", "o": ["Happy", "Angry", "Afraid", "Bored"], "a": 0, "e": "Dù hội sách rất đông, Linh vẫn cảm thấy vui."}, {"q": "What will Linh do next month?", "o": ["Buy some sandwiches", "Stay at home", "Come back to the book fair", "Sell her books"], "a": 2, "e": "Linh nói hôm nay không đủ tiền mua thêm sách nhưng tháng sau sẽ quay lại."}]}, "mini": [{"q": "My father often works ___ night.", "o": ["in", "at", "on", "by"], "a": 1, "e": "Cụm cố định at night = vào ban đêm."}, {"q": "There isn't ___ sugar in my tea.", "o": ["some", "few", "many", "any"], "a": 3, "e": "Câu phủ định dùng any; sugar không đếm được nên không dùng few/many."}, {"q": "I like tea, ___ I don't like coffee.", "o": ["but", "so", "because", "although"], "a": 0, "e": "Hai ý tương phản nối bằng but ở giữa câu."}, {"q": "The film was ___ boring that I fell asleep.", "o": ["such", "too", "so", "enough"], "a": 2, "e": "so + adj + that: so boring that I fell asleep."}, {"q": "She is afraid ___ dogs, so she never walks alone.", "o": ["in", "of", "at", "on"], "a": 1, "e": "Cụm cố định afraid of = sợ cái gì."}, {"q": "How ___ students are there in your class?", "o": ["much", "little", "a little", "many"], "a": 3, "e": "students đếm được số nhiều nên hỏi How many."}, {"q": "He stayed at home ___ he was sick.", "o": ["although", "but", "because", "so"], "a": 2, "e": "Ốm là nguyên nhân ở nhà nên dùng because."}, {"q": "He ran ___ fast that he won the race.", "o": ["so", "too", "such", "enough"], "a": 0, "e": "so + trạng từ + that: so fast that he won."}, {"q": "Her birthday is ___ 5 May.", "o": ["in", "on", "at", "by"], "a": 1, "e": "Ngày cụ thể dùng on: on 5 May."}, {"q": "I need ___ help with my homework, please.", "o": ["a few", "few", "a little", "many"], "a": 2, "e": "help không đếm được và cần một ít sự giúp đỡ nên dùng a little."}], "remember3": ["⚠️ Đã có although thì KHÔNG thêm but; đã có because thì KHÔNG thêm so trong cùng một câu.", "⚠️ enough đứng SAU tính từ (tall enough) nhưng TRƯỚC danh từ (enough money); too + adj + to V nghĩa là quá... nên không thể làm được.", "⚠️ arrive in + nơi lớn (thành phố, nước), arrive at + nơi nhỏ (trường, ga) — arrive không bao giờ đi với to."]};
+const state = { diag:{score:0,done:0}, guided:{score:0}, bwr:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, rd:{score:0}, mini:{score:0} };
+const BWR_TOTAL = Object.values(DATA.blockWr).reduce(function(n, arr){ return n + arr.length; }, 0);
+const TOTAL = DATA.guided.length + BWR_TOTAL + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.reading.qs.length + DATA.mini.length;
+document.getElementById('hTitle').textContent = '🛟 ' + DATA.title;
+document.getElementById('hSub').textContent = DATA.subtitle;
+document.getElementById('rdTitle').textContent = DATA.reading.title;
+document.getElementById('rdText').innerHTML = DATA.reading.text;
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function totalScore(){ return state.guided.score + state.bwr.score + state.ts.score + state.wr.score + state.fix.score + state.rd.score + state.mini.score; }
+function updTotal(){ document.getElementById('totalChip').textContent = totalScore() + ' / ' + TOTAL; }
+const MALE_HINT = /\bmale\b|ryan|george|daniel|arthur|brian|guy/i;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return vs.find(function(v){ return /en[-_]GB/i.test(v.lang) && !MALE_HINT.test(v.name); })
+      || vs.find(function(v){ return /en[-_]GB/i.test(v.lang); })
+      || vs.find(function(v){ return /^en/i.test(v.lang); }) || null;
+}
+function speakText(t){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const clean = t.replace(/<[^>]+>/g,' ').replace(/_+/g,' blank ').replace(/\s+/g,' ').trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'en-GB'; u.rate = 0.92;
+  const v = pickVoice(); if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){ if(window.speechSynthesis) speechSynthesis.cancel(); }
+function speakPassage(){ speakText(DATA.reading.title + '. ' + DATA.reading.text); }
+if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; }
+function ttsBtns(text){
+  const wrap = document.createElement('span');
+  const b1 = document.createElement('button'); b1.className = 'btn tts'; b1.textContent = '🔊 Nghe';
+  b1.addEventListener('click', function(){ speakText(text); });
+  const b2 = document.createElement('button'); b2.className = 'btn tts'; b2.textContent = '⏹';
+  b2.addEventListener('click', stopSpeak);
+  wrap.appendChild(b1); wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(b2);
+  return wrap;
+}
+function makeMCQ(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  let html = '<div class="qtext">' + numLabel + '. ' + it.q + '</div><div class="opts">';
+  it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
+  html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div><div class="explain"></div>';
+  div.innerHTML = html;
+  div.querySelector('.qfoot').appendChild(ttsBtns(it.q + ' ' + it.o.join('. ')));
+  let sel = -1, checked = false;
+  const optBtns = div.querySelectorAll('.opt');
+  optBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(checked) return;
+      sel = parseInt(b.dataset.j, 10);
+      optBtns.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    if(sel < 0){ alert('Chọn một đáp án trước đã nhé!'); return; }
+    checked = true;
+    const ok = sel === it.a;
+    if(ok) state[secKey].score++;
+    optBtns.forEach(function(b, j){
+      b.disabled = true;
+      if(j === it.a) b.classList.add('correct');
+      else if(j === sel) b.classList.add('wrong');
+    });
+    const ex = div.querySelector('.explain');
+    ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
+    ex.classList.add('show');
+    this.disabled = true;
+    if(secKey === 'diag'){
+      state.diag.done++;
+      if(state.diag.done === DATA.diag.length){
+        document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
+      }
+    }
+    updTotal();
+  });
+  return div;
+}
+function makeWriting(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  div.innerHTML = '<div class="qtext">' + numLabel + '. ' + it.cue + '</div>' +
+    '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
+    '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
+    '<div class="model"></div><div class="explain"></div>';
+  div.querySelector('.qfoot').appendChild(ttsBtns(it.cue));
+  let checked = false;
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    const v = norm(div.querySelector('.wrInput').value);
+    if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
+    checked = true;
+    const ok = it.accept.map(norm).indexOf(v) >= 0;
+    if(ok) state[secKey].score++;
+    const m = div.querySelector('.model');
+    m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
+    m.classList.add('show');
+    const ex = div.querySelector('.explain');
+    ex.textContent = it.e; ex.classList.add('show');
+    this.disabled = true;
+    div.querySelector('.wrInput').disabled = true;
+    updTotal();
+  });
+  return div;
+}
+function renderBlocks(){
+  const box = document.getElementById('blockBox');
+  DATA.cards.forEach(function(c, ci){
+    const fc = document.createElement('div'); fc.className = 'fcard';
+    let html = '<h3>Thẻ ' + (ci+1) + ' — ' + c.title + '</h3>';
+    if(c.tables && c.tables.length){
+      c.tables.forEach(function(t){
+        html += '<div class="gtableWrap"><div class="gtableCap">📋 ' + t.caption + '</div><table class="gtable"><thead><tr>' +
+          t.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          t.rows.map(function(r){ return '<tr>' + r.map(function(cell){ return '<td>' + cell + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div>';
+      });
+    } else {
+      html += '<div class="formula">' + c.formula + '</div>';
+    }
+    c.ex.forEach(function(e){ html += '<div class="ex">✅ ' + e + '</div>'; });
+    html += '<div class="ex"><span class="wrong">✗ ' + c.wrong + '</span> → <span class="right">✓ ' + c.right + '</span></div>';
+    html += '<div class="note">💡 ' + c.note + '</div>';
+    fc.innerHTML = html;
+    box.appendChild(fc);
+    const key = c.key;
+    const gItems = DATA.guided.filter(function(q){ return q.rule === key; });
+    if(gItems.length){
+      const lab = document.createElement('div'); lab.className = 'blockLabel';
+      lab.textContent = '✏️ Luyện ngay — ' + c.title;
+      box.appendChild(lab);
+      gItems.forEach(function(it, i){ box.appendChild(makeMCQ(it, 'guided', i+1)); });
+    }
+    const wItems = (DATA.blockWr && DATA.blockWr[key]) || [];
+    if(wItems.length){
+      const lab2 = document.createElement('div'); lab2.className = 'blockLabel';
+      lab2.textContent = '✍️ Viết lại câu — ' + c.title;
+      box.appendChild(lab2);
+      wItems.forEach(function(it, i){ box.appendChild(makeWriting(it, 'bwr', i+1)); });
+    }
+  });
+}
+function renderInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeMCQ(it, secKey, i+1)); });
+}
+function renderWritingInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeWriting(it, secKey, i+1)); });
+}
+function buildReport(){
+  const name = document.getElementById('stuName').value.trim() || 'Hải Thụy';
+  document.getElementById('rpName').textContent = name;
+  document.getElementById('rpDiag').textContent = state.diag.score + ' / ' + DATA.diag.length;
+  document.getElementById('rpGuided').textContent = state.guided.score + ' / ' + DATA.guided.length;
+  document.getElementById('rpBwr').textContent = state.bwr.score + ' / ' + BWR_TOTAL;
+  document.getElementById('rpTs').textContent = state.ts.score + ' / ' + DATA.ts10mcq.length;
+  document.getElementById('rpWr').textContent = state.wr.score + ' / ' + DATA.ts10wr.length;
+  document.getElementById('rpFix').textContent = state.fix.score + ' / ' + DATA.fix.length;
+  document.getElementById('rpRd').textContent = state.rd.score + ' / ' + DATA.reading.qs.length;
+  document.getElementById('rpMini').textContent = state.mini.score + ' / ' + DATA.mini.length;
+  const t = totalScore();
+  document.getElementById('rpTotal').textContent = t + ' / ' + TOTAL;
+  const pct = t / TOTAL;
+  document.getElementById('rpMsg').textContent = pct >= 0.85 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (pct >= 0.65 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (pct >= 0.45 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại từng thẻ lí thuyết và làm lại từng phần nhé 🛟'));
+  document.getElementById('rpRemember').innerHTML = '<div style="font-weight:800;color:var(--bad)">3 LỖI CẦN NHỚ CỦA BÀI NÀY:</div>' + DATA.remember3.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  document.getElementById('reportCard').style.display = 'block';
+}
+renderInto('diagBox', DATA.diag, 'diag');
+renderBlocks();
+renderInto('ts10Box', DATA.ts10mcq, 'ts');
+renderWritingInto('ts10wrBox', DATA.ts10wr, 'wr');
+renderInto('fixBox', DATA.fix, 'fix');
+renderInto('rdBox', DATA.reading.qs, 'rd');
+renderInto('miniBox', DATA.mini, 'mini');
+updTotal();
+const sb = document.getElementById('scrollBtn');
+function updScrollBtn(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  sb.textContent = atBottom ? '⬆' : '⬇';
+}
+sb.addEventListener('click', function(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  window.scrollTo({ top: atBottom ? 0 : document.body.scrollHeight, behavior:'smooth' });
+});
+window.addEventListener('scroll', updScrollBtn);
+</script>
+</body>
+</html>
