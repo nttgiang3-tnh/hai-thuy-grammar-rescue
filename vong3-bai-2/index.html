@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Rescue — Hải Thụy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55; }
+  .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 60px; }
+  header.hero{ background:linear-gradient(135deg,var(--indigo),#7c3aed); color:#fff; border-radius:20px; padding:26px 24px; box-shadow:0 10px 30px rgba(79,70,229,.35); }
+  header.hero h1{ font-size:30px; font-weight:800; line-height:1.25; }
+  header.hero p{ opacity:.92; margin-top:6px; font-size:17px; }
+  .nameRow{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .nameRow input{ flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px; border-radius:12px; border:none; }
+  .scoreBar{ position:sticky; top:0; z-index:5; margin:16px 0; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:10px 16px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-weight:700; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+  .scoreBar .chip{ background:var(--bg); border-radius:999px; padding:4px 14px; }
+  section{ background:var(--card); border-radius:18px; padding:22px; margin:18px 0; box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  section h2{ font-size:24px; color:var(--indigo-d); margin-bottom:6px; }
+  section .sub{ color:var(--muted); font-size:16.5px; margin-bottom:14px; }
+  .fcard{ border:2px solid var(--line); border-left:8px solid var(--indigo); border-radius:14px; padding:16px 18px; margin:12px 0; background:#fbfbff; }
+  .fcard h3{ font-size:20px; color:var(--indigo-d); margin-bottom:6px; }
+  .fcard .formula{ font-weight:700; background:#eef2ff; border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-line; }
+  .fcard .ex{ color:#334155; margin:4px 0; }
+  .fcard .wrong{ color:var(--bad); text-decoration:line-through; }
+  .fcard .right{ color:var(--good); font-weight:700; }
+  .fcard .note{ color:var(--muted); font-size:16.5px; margin-top:6px; }
+  .gtableWrap{ overflow-x:auto; margin:12px 0; }
+  .gtableCap{ font-weight:800; color:var(--indigo-d); font-size:17.5px; margin-bottom:6px; }
+  table.gtable{ width:100%; border-collapse:collapse; background:#fff; font-size:16.5px; line-height:1.5; }
+  table.gtable th{ background:var(--indigo); color:#fff; text-align:left; padding:9px 12px; font-size:16.5px; }
+  table.gtable td{ border:1.5px solid var(--line); padding:9px 12px; vertical-align:top; }
+  table.gtable tr:nth-child(even) td{ background:#f5f7ff; }
+  table.gtable td b{ color:var(--indigo-d); }
+  .blockLabel{ font-weight:800; color:var(--teal); margin:18px 0 4px; font-size:17px; text-transform:uppercase; letter-spacing:.4px; }
+  .q{ border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; }
+  .q .qtext{ font-weight:700; margin-bottom:10px; }
+  .opts{ display:grid; gap:8px; }
+  .opt{ text-align:left; font:inherit; font-size:18px; background:#f8fafc; border:2px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  .opt:hover{ border-color:var(--indigo); }
+  .opt.sel{ border-color:var(--indigo); background:#eef2ff; font-weight:700; }
+  .opt.correct{ border-color:var(--good); background:#f0fdf4; }
+  .opt.wrong{ border-color:var(--bad); background:#fef2f2; }
+  .opt:disabled{ cursor:default; opacity:.92; }
+  .qfoot{ margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button.btn{ font:inherit; font-weight:700; border:none; border-radius:10px; padding:9px 20px; cursor:pointer; background:var(--indigo); color:#fff; }
+  button.btn.teal{ background:var(--teal); } button.btn:disabled{ background:#cbd5e1; cursor:default; }
+  button.btn.tts{ background:#fff; color:var(--indigo-d); border:2px solid var(--indigo); padding:7px 14px; }
+  .explain{ display:none; margin-top:10px; background:#fffbeb; border:1.5px dashed #d97706; border-radius:10px; padding:10px 12px; font-size:17px; }
+  .explain.show{ display:block; }
+  .wrInput{ width:100%; font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; margin-top:8px; }
+  .model{ display:none; margin-top:8px; color:var(--good); font-weight:700; }
+  .model.show{ display:block; }
+  .passage{ background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:18px; margin-bottom:8px; }
+  .passage h3{ color:var(--indigo-d); margin-bottom:8px; }
+  .reportCard{ border:3px solid var(--indigo); border-radius:18px; padding:22px; background:#fbfbff; }
+  .reportCard h3{ text-align:center; color:var(--indigo-d); font-size:24px; }
+  .scoreRow{ display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1.5px dashed var(--line); font-weight:600; }
+  .scoreRow.total{ font-size:22px; color:var(--indigo-d); border-bottom:none; }
+  .remember{ background:#fef2f2; border:2px solid #fecaca; border-radius:14px; padding:14px 18px; margin-top:14px; }
+  .remember div{ margin:5px 0; font-weight:600; }
+  footer{ text-align:center; color:var(--muted); font-size:14.5px; margin-top:26px; }
+  #scrollBtn{ position:fixed; right:16px; bottom:16px; width:52px; height:52px; border-radius:50%; border:none; background:var(--indigo); color:#fff; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(79,70,229,.4); z-index:9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <div class="nameRow"><input id="stuName" type="text" placeholder="Họ và tên của em…"></div>
+  </header>
+  <div class="scoreBar">
+    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 0</span>
+    <span style="color:var(--muted);font-weight:600">Làm đúng ngay lần Check đầu tiên mới được điểm nhé!</span>
+  </div>
+  <section>
+    <h2>🔍 Phần 0 — Chẩn đoán nhanh</h2>
+    <p class="sub">5 câu kiểm tra nhanh để biết mình đang hổng chỗ nào. Phần này không tính vào điểm Grammar — cứ làm thật, sai cũng không sao!</p>
+    <div id="diagBox"></div>
+    <p class="sub" id="diagResult" style="font-weight:700;color:var(--indigo-d)"></p>
+  </section>
+  <section>
+    <h2>🃏 Phần 1 — Ôn từng điểm ngữ pháp</h2>
+    <p class="sub">Mỗi điểm ngữ pháp có: <b>bảng lí thuyết chi tiết → bài tập trắc nghiệm → viết lại câu</b>, học xong điểm nào luyện ngay điểm đó cho chắc. Bấm 🔊 để nghe đọc câu hỏi.</p>
+    <div id="blockBox"></div>
+  </section>
+  <section>
+    <h2>🎯 Phần 2 — Dạng đề Tuyển sinh 10</h2>
+    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu tổng hợp. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
+    <div id="ts10Box"></div>
+    <div id="ts10wrBox"></div>
+  </section>
+  <section>
+    <h2>🔧 Phần 3 — Sửa lỗi sai</h2>
+    <p class="sub">Mỗi câu dưới đây có MỘT lỗi ngữ pháp. Chọn phiên bản đã sửa đúng hoàn toàn.</p>
+    <div id="fixBox"></div>
+  </section>
+  <section>
+    <h2>📖 Phần 4 — Đọc hiểu</h2>
+    <p class="sub">Bài đọc này dùng chính các điểm ngữ pháp vừa ôn. Đọc kĩ rồi trả lời câu hỏi.</p>
+    <div class="passage"><h3 id="rdTitle"></h3><div id="rdText"></div>
+      <div class="qfoot"><button class="btn tts" onclick="speakPassage()">🔊 Nghe bài đọc</button><button class="btn tts" onclick="stopSpeak()">⏹ Dừng</button></div>
+    </div>
+    <div id="rdBox"></div>
+  </section>
+  <section>
+    <h2>🌀 Phần 5 — Mini-test tổng hợp</h2>
+    <p class="sub">10 câu trộn tất cả các điểm đã ôn. Cố gắng làm đúng ngay lần đầu!</p>
+    <div id="miniBox"></div>
+  </section>
+  <section>
+    <h2>🏅 Report Card</h2>
+    <p class="sub">Làm xong hết các phần, bấm nút để xem thẻ báo cáo rồi chụp màn hình gửi cho cô nhé.</p>
+    <button class="btn teal" onclick="buildReport()">Xem thẻ báo cáo</button>
+    <div class="reportCard" id="reportCard" style="display:none;margin-top:16px">
+      <h3>🌟 GRAMMAR REPORT 🌟</h3>
+      <div style="text-align:center;font-weight:700;margin:6px 0" id="rpName"></div>
+      <div class="scoreRow"><span>🔍 Chẩn đoán (không tính điểm)</span><span id="rpDiag"></span></div>
+      <div class="scoreRow"><span>✏️ Luyện trắc nghiệm theo điểm</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✍️ Viết lại câu theo điểm</span><span id="rpBwr"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — trắc nghiệm</span><span id="rpTs"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — viết lại câu</span><span id="rpWr"></span></div>
+      <div class="scoreRow"><span>🔧 Sửa lỗi sai</span><span id="rpFix"></span></div>
+      <div class="scoreRow"><span>📖 Đọc hiểu</span><span id="rpRd"></span></div>
+      <div class="scoreRow"><span>🌀 Mini-test tổng hợp</span><span id="rpMini"></span></div>
+      <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
+      <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
+      <div class="remember" id="rpRemember"></div>
+    </div>
+  </section>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</div>
+<button id="scrollBtn" title="Cuộn xuống">⬇</button>
+<script>
+const DATA = {"blockWr": {"cond2": [{"accept": ["if i had a bicycle i would not walk to school every day", "if i had a bicycle i wouldnt walk to school every day", "if i had a bicycle i would ride to school every day", "if i had a bicycle i would cycle to school every day"], "cue": "I don't have a bicycle, so I walk to school every day. (Rewrite with If ... type 2.)", "e": "Sự thật hiện tại là không có xe đạp nên phải đi bộ; điều kiện loại 2 đảo ngược: If I had ..., I would not walk ...", "model": "If I had a bicycle, I would not walk to school every day."}, {"accept": ["if she were taller she could reach the top shelf", "if she were taller she would be able to reach the top shelf"], "cue": "She is not tall, so she can't reach the top shelf. (Rewrite with If ... type 2.)", "e": "Be trong mệnh đề If dùng were; can't ở hiện tại không thật đổi thành could ở mệnh đề chính.", "model": "If she were taller, she could reach the top shelf."}], "gerund1": [{"accept": ["i enjoy playing chess"], "cue": "Playing chess is very interesting to me. (Rewrite using enjoy.)", "e": "Sau enjoy dùng động từ thêm -ing: enjoy playing.", "model": "I enjoy playing chess."}], "reported1": [{"accept": ["phong said that he had lost his school bag", "phong said he had lost his school bag"], "cue": "\"I have lost my school bag,\" Phong said. (Rewrite in reported speech.)", "e": "Hiện tại hoàn thành have lost lùi thành had lost; I đổi thành he và my đổi thành his theo người nói là Phong.", "model": "Phong said that he had lost his school bag."}, {"accept": ["my mother told me not to touch the wet paint"], "cue": "\"Don't touch the wet paint,\" my mother told me. (Rewrite in reported speech.)", "e": "Mệnh lệnh phủ định tường thuật bằng told + người nghe + not to + động từ nguyên mẫu.", "model": "My mother told me not to touch the wet paint."}], "tagq": [{"accept": ["your brother plays the guitar very well doesnt he"], "cue": "Your brother plays the guitar very well, ___? (Add a tag question.)", "e": "Câu khẳng định hiện tại đơn với chủ ngữ số ít nên đuôi phủ định dùng doesn't và đại từ he thay cho your brother.", "model": "Your brother plays the guitar very well, doesn't he?"}]}, "cards": [{"ex": ["\"I am doing my homework now,\" Hoa said. → Hoa said that she was doing her homework then.", "\"Don't run in the corridor,\" the teacher told us. → The teacher told us not to run in the corridor."], "formula": "S + said (that) / told + O (that) + S + V (lùi thì). Say không có tân ngữ ngay sau; tell bắt buộc có người nghe: tell me/him/her/us/them. Mệnh lệnh: told + O + (not) to V.", "key": "reported1", "note": "Lùi thì: hiện tại đơn → quá khứ đơn, hiện tại tiếp diễn → quá khứ tiếp diễn, hiện tại hoàn thành và quá khứ đơn → quá khứ hoàn thành, will → would, can → could. Đổi đại từ theo người nói và người nghe; now → then, today → that day, tomorrow → the next day, yesterday → the day before, here → there.", "right": "Nam said that he would visit his grandparents the next day. / Nam told me that he would visit his grandparents the next day.", "title": "Reported speech — Câu tường thuật dạng câu kể", "wrong": "Nam told that he would visit his grandparents the next day.", "tables": [{"caption": "Bảng 1 — Lùi thì khi tường thuật câu kể (động từ tường thuật ở quá khứ: said/told)", "head": ["Thì trong câu gốc", "Lùi thành", "Ví dụ trọn câu (dịch)"], "rows": [["Hiện tại đơn: V / V-s,es", "Quá khứ đơn: V-ed / V2", "\"I get up at six every day,\" Lan said. → Lan said that she got up at six every day. (Lan nói rằng cô ấy dậy lúc sáu giờ mỗi ngày.)"], ["Hiện tại tiếp diễn: am/is/are + V-ing", "Quá khứ tiếp diễn: was/were + V-ing", "\"I am revising for the test now,\" Nam said. → Nam said that he was revising for the test then. (Nam nói rằng lúc đó cậu ấy đang ôn bài cho bài kiểm tra.)"], ["Hiện tại hoàn thành: have/has + V3", "Quá khứ hoàn thành: had + V3", "\"I have lost my school bag,\" Phong said. → Phong said that he had lost his school bag. (Phong nói rằng cậu ấy đã làm mất cặp sách.)"], ["Quá khứ đơn: V-ed / V2", "Quá khứ hoàn thành: had + V3", "\"I bought a new pen yesterday,\" Mai said to me. → Mai told me that she had bought a new pen the day before. (Mai nói với tôi rằng cô ấy đã mua một cây bút mới vào hôm trước.)"], ["Tương lai đơn: will + V", "would + V", "\"I will bring my notebook tomorrow,\" Linh said. → Linh said that she would bring her notebook the next day. (Linh nói rằng cô ấy sẽ mang vở vào ngày hôm sau.)"], ["can / may + V", "could / might + V", "\"We can meet at the library tomorrow,\" they said. → They said that they could meet at the library the next day. (Họ nói rằng họ có thể gặp nhau ở thư viện vào ngày hôm sau.)"]]}, {"caption": "Bảng 2 — Say hay tell, đổi đại từ và trạng từ thời gian/nơi chốn", "head": ["Trường hợp", "Công thức / cách đổi", "Ví dụ trọn câu (dịch)"], "rows": [["Say: không có người nghe ngay sau động từ", "S + said (that) + mệnh đề", "\"I am tired,\" she said. → She said that she was tired. (Cô ấy nói rằng cô ấy mệt.)"], ["Tell: bắt buộc có người nghe ngay sau", "S + told + me/him/her/us/them + (that) + mệnh đề", "\"I am tired,\" she said to me. → She told me that she was tired. (Cô ấy nói với tôi rằng cô ấy mệt.)"], ["Tường thuật lời dặn, mệnh lệnh khẳng định", "S + told + người nghe + to V", "\"Get up early to revise your lessons,\" my father told me. → My father told me to get up early to revise my lessons. (Bố dặn tôi dậy sớm để ôn bài.)"], ["Tường thuật mệnh lệnh phủ định", "S + told + người nghe + not to V", "\"Don't touch the wet paint,\" my mother told me. → My mother told me not to touch the wet paint. (Mẹ dặn tôi không chạm vào lớp sơn ướt.)"], ["Đổi đại từ theo người nói và người nghe", "I → he/she; my → his/her; you → me/him/her tùy người được nói tới", "\"I will call you tonight,\" he said to Lan. → He told Lan that he would call her that night. (Anh ấy nói với Lan rằng anh ấy sẽ gọi cho cô ấy tối hôm đó.)"], ["Đổi trạng từ thời gian", "now → then; today → that day; tonight → that night; tomorrow → the next day; yesterday → the day before; last week → the week before", "\"I met her last week,\" he said. → He said that he had met her the week before. (Anh ấy nói rằng anh ấy đã gặp cô ấy vào tuần trước đó.)"], ["Đổi trạng từ nơi chốn và từ chỉ định", "here → there; this → that; these → those", "\"I will wait for you here,\" she said. → She said that she would wait for me there. (Cô ấy nói rằng cô ấy sẽ đợi tôi ở đó.)"]]}]}, {"ex": ["If I had a bicycle, I would ride to school every day.", "If she were taller, she could reach the top shelf."], "formula": "If + S + V quá khứ đơn (be → were cho mọi chủ ngữ), S + would/could/might + V nguyên mẫu. Dùng cho điều không có thật hoặc khó xảy ra ở hiện tại.", "key": "cond2", "note": "Mệnh đề If dùng quá khứ đơn nhưng nghĩa là hiện tại không thật. Không dùng would ngay sau If trong dạng cơ bản này. Khi khuyên người khác, dùng If I were you, I would + V.", "right": "If I had more time, I would help you with your homework.", "title": "Conditional type 2 — Điều kiện loại 2", "wrong": "If I would have more time, I would help you with your homework.", "tables": [{"caption": "Bảng 1 — Cấu trúc điều kiện loại 2 theo từng dạng câu", "head": ["Dạng câu", "Công thức", "Ví dụ trọn câu (dịch)"], "rows": [["Khẳng định", "If + S + V quá khứ đơn, S + would + V nguyên mẫu", "If I had a bicycle, I would ride to school every day. (Nếu tôi có xe đạp, tôi sẽ đạp xe đi học mỗi ngày — nhưng thực tế tôi không có.)"], ["Phủ định ở mệnh đề If", "If + S + didn't + V nguyên mẫu, S + would + V nguyên mẫu", "If she didn't live so far from school, she would walk to class with us. (Nếu cô ấy không sống xa trường như vậy, cô ấy sẽ đi bộ đến lớp cùng chúng tôi.)"], ["Phủ định ở mệnh đề chính", "If + S + V quá khứ đơn, S + would not (wouldn't) + V nguyên mẫu", "If I had a bicycle, I would not walk to school every day. (Nếu tôi có xe đạp, tôi sẽ không đi bộ đi học mỗi ngày.)"], ["Động từ be: dùng were cho mọi chủ ngữ", "If + S + were + ..., S + would/could + V nguyên mẫu", "If she were taller, she could reach the top shelf. (Nếu cô ấy cao hơn, cô ấy có thể với tới kệ trên cùng.)"], ["Khả năng ở mệnh đề chính", "S + could/might + V nguyên mẫu (thay would khi nói về khả năng)", "If I knew his address, I could visit him. (Nếu tôi biết địa chỉ của anh ấy, tôi có thể đến thăm anh ấy.)"], ["Câu hỏi", "What would + S + do if + S + V quá khứ đơn?", "What would you do if you had one million dong? (Bạn sẽ làm gì nếu bạn có một triệu đồng?)"]]}, {"caption": "Bảng 2 — Phân biệt loại 1 và loại 2, cách viết lại từ câu sự thật", "head": ["Trường hợp", "Cách nhận biết / cách đổi", "Ví dụ trọn câu (dịch)"], "rows": [["Loại 1: điều có thể xảy ra thật ở tương lai", "If + hiện tại đơn, S + will + V", "If it rains tomorrow, we will stay at home. (Nếu ngày mai trời mưa, chúng tôi sẽ ở nhà — việc này có thể xảy ra thật.)"], ["Loại 2: điều không có thật ở hiện tại", "If + quá khứ đơn, S + would + V", "If it were sunny this afternoon, we would play football in the school yard. (Nếu chiều nay trời nắng, chúng tôi sẽ chơi bóng đá ở sân trường — nhưng thực tế trời không nắng.)"], ["Viết lại từ sự thật phủ định → giả định khẳng định", "Sự thật: S + don't/doesn't + V, so ... → If + S + V quá khứ đơn, S + would/could + V", "Because I don't know his address, I can't visit him. → If I knew his address, I could visit him. (Vì tôi không biết địa chỉ của anh ấy nên tôi không thể đến thăm anh ấy. → Nếu tôi biết địa chỉ, tôi có thể đến thăm.)"], ["Viết lại từ sự thật khẳng định → giả định phủ định", "Sự thật: S + V, so ... → If + S + didn't + V, S + would + V", "He lives far from school, so he takes the bus. → If he didn't live far from school, he would walk to school. (Anh ấy sống xa trường nên đi xe buýt. → Nếu anh ấy không sống xa trường, anh ấy sẽ đi bộ đi học.)"], ["Đưa lời khuyên", "If I were you, I would + V nguyên mẫu", "If I were you, I would apologise to her right away. (Nếu tôi là bạn, tôi sẽ xin lỗi cô ấy ngay.)"]]}]}, {"ex": ["We enjoy playing badminton after school, and we hope to win the school tournament.", "He stopped to buy a bottle of water on his way home."], "formula": "enjoy / finish / avoid / practise / mind + V-ing. want / decide / hope / plan / promise + to V. stop, remember, forget đổi nghĩa tùy theo V-ing hay to V.", "key": "gerund1", "note": "stop + V-ing = ngừng hẳn việc đang làm; stop + to V = dừng lại để làm việc khác. remember + V-ing = nhớ việc đã xảy ra; remember + to V = nhớ phải làm việc sắp tới.", "right": "She enjoys reading comics before going to bed.", "title": "Gerund vs to-infinitive — V-ing hay to V", "wrong": "She enjoys to read comics before going to bed.", "tables": [{"caption": "Bảng 1 — Các động từ đi với V-ing (gerund)", "head": ["Động từ + V-ing", "Nghĩa", "Ví dụ trọn câu (dịch)"], "rows": [["enjoy + V-ing", "thích, tận hưởng việc gì", "My sister enjoys playing badminton with her friends after school. (Chị tôi thích chơi cầu lông với bạn bè sau giờ học.)"], ["finish + V-ing", "làm xong việc gì", "He finished writing his essay at nine o'clock last night. (Cậu ấy viết xong bài luận lúc chín giờ tối qua.)"], ["avoid + V-ing", "tránh làm việc gì", "He avoided being late for the first lesson by leaving home early. (Cậu ấy tránh đi học muộn tiết đầu bằng cách rời nhà sớm.)"], ["practise + V-ing", "luyện tập làm việc gì", "We practise speaking English with our partners every lesson. (Chúng tôi luyện nói tiếng Anh với bạn cùng cặp mỗi tiết học.)"], ["mind + V-ing", "phiền, ngại làm việc gì (thường dùng trong câu hỏi/đề nghị)", "Would you mind opening the window for me? (Bạn có phiền mở cửa sổ giúp tôi không?)"], ["suggest + V-ing", "đề nghị làm việc gì", "Our teacher suggested revising the old lessons before the test. (Giáo viên đề nghị chúng tôi ôn lại các bài cũ trước bài kiểm tra.)"]]}, {"caption": "Bảng 2 — Các động từ đi với to V và các động từ đổi nghĩa", "head": ["Động từ + to V / đổi nghĩa", "Nghĩa", "Ví dụ trọn câu (dịch)"], "rows": [["want / hope + to V", "muốn / hy vọng làm việc gì", "They want to join the school English club this year. (Họ muốn tham gia câu lạc bộ tiếng Anh của trường năm nay.)"], ["decide / plan / promise + to V", "quyết định / dự định / hứa làm việc gì", "They decided to go to the museum by bus instead of walking. (Họ quyết định đi xe buýt đến bảo tàng thay vì đi bộ.)"], ["stop + V-ing: ngừng hẳn việc đang làm", "ngừng làm việc gì", "Please stop talking and listen to the teacher. (Hãy ngừng nói chuyện và lắng nghe giáo viên.)"], ["stop + to V: dừng lại để làm việc khác", "dừng lại để làm việc gì", "On the way home, we stopped to buy some bread for breakfast tomorrow. (Trên đường về nhà, chúng tôi dừng lại để mua bánh mì cho bữa sáng ngày mai.)"], ["remember + V-ing: nhớ việc đã xảy ra", "nhớ đã làm việc gì trong quá khứ", "I remember meeting him at the market last year. (Tôi nhớ đã gặp anh ấy ở chợ năm ngoái.)"], ["remember + to V: nhớ phải làm việc sắp tới", "nhớ phải làm việc gì", "Remember to lock the classroom door when you leave. (Hãy nhớ khóa cửa lớp khi bạn rời đi.)"], ["forget + V-ing: quên việc đã xảy ra; forget + to V: quên làm việc phải làm", "quên đã làm / quên phải làm", "She forgot to bring her homework to class this morning. (Sáng nay cô ấy quên mang bài tập về nhà đến lớp.)"]]}]}, {"ex": ["You have finished your homework, haven't you?", "She never eats spicy food, does she?"], "formula": "Câu khẳng định → đuôi phủ định; câu phủ định → đuôi khẳng định. Đuôi dùng lại be/modal/trợ động từ của câu chính và đại từ thay cho chủ ngữ.", "key": "tagq", "note": "never, hardly, nobody, nothing làm câu mang nghĩa phủ định nên đuôi khẳng định. Let's ... , shall we? Câu mệnh lệnh ..., will you? Riêng I am ... , aren't I?", "right": "Let's clean the classroom, shall we?", "title": "Tag questions — Câu hỏi đuôi", "wrong": "Let's clean the classroom, will you?", "tables": [{"caption": "Bảng 1 — Câu hỏi đuôi theo loại động từ trong câu chính", "head": ["Động từ trong câu chính", "Đuôi tương ứng", "Ví dụ trọn câu (dịch)"], "rows": [["be ở hiện tại: am/is/are", "isn't/aren't + đại từ (riêng I am → aren't I)", "The water is deep, isn't it? (Nước sâu, đúng không?)"], ["be ở quá khứ: was/were", "wasn't/weren't + đại từ", "The English test was quite difficult, wasn't it? (Bài kiểm tra tiếng Anh khá khó, đúng không?)"], ["Modal: can, will, should...", "can't/won't/shouldn't + đại từ", "They can swim very well, can't they? (Họ bơi rất giỏi, đúng không?)"], ["Động từ thường hiện tại đơn: V / V-s,es", "don't/doesn't + đại từ", "Your brother plays the guitar very well, doesn't he? (Anh trai bạn chơi ghi-ta rất hay, đúng không?)"], ["Động từ thường quá khứ đơn: V-ed / V2", "didn't + đại từ", "You visited your grandparents last Sunday, didn't you? (Bạn đã thăm ông bà vào Chủ nhật tuần trước, đúng không?)"], ["Hiện tại hoàn thành: have/has + V3", "haven't/hasn't + đại từ", "You have finished your homework, haven't you? (Bạn đã làm xong bài tập về nhà rồi, đúng không?)"], ["Câu chính phủ định (có not/n't)", "Đuôi khẳng định: trợ động từ + đại từ", "She doesn't like spicy food, does she? (Cô ấy không thích đồ ăn cay, đúng không?)"]]}, {"caption": "Bảng 2 — Các trường hợp đặc biệt của câu hỏi đuôi", "head": ["Trường hợp đặc biệt", "Đuôi đúng", "Ví dụ trọn câu (dịch)"], "rows": [["never / hardly / seldom: nghĩa phủ định", "Đuôi khẳng định", "She never eats spicy food, does she? (Cô ấy không bao giờ ăn đồ ăn cay, đúng không?)"], ["nobody / nothing / no one: nghĩa phủ định, thay bằng they/it", "Đuôi khẳng định với did they / is it tùy động từ", "Nobody called you yesterday, did they? (Hôm qua không ai gọi cho bạn, đúng không?)"], ["Let's + V: rủ rê, đề nghị cùng làm", "shall we?", "Let's clean the classroom before the lesson, shall we? (Chúng ta hãy dọn lớp trước giờ học nhé?)"], ["Câu mệnh lệnh: V nguyên mẫu...", "will you?", "Open the window, please, will you? (Làm ơn mở cửa sổ giúp nhé?)"], ["I am ...", "aren't I?", "I am late for the first lesson, aren't I? (Tôi bị muộn tiết học đầu tiên, đúng không?)"], ["everybody / everyone / somebody: thay bằng they ở đuôi", "Đuôi dùng they", "Everybody understood the lesson, didn't they? (Mọi người đều hiểu bài học, đúng không?)"]]}]}], "diag": [{"a": 1, "e": "Khi tường thuật, will lùi thành would và tomorrow đổi thành the next day.", "o": ["brings", "would bring", "will bring", "bring yesterday"], "q": "Linh said, \"I will bring my notebook tomorrow.\" → Linh said that she ___ her notebook the next day."}, {"a": 3, "e": "Điều kiện loại 2 dùng quá khứ đơn trong mệnh đề If, dù đang nói về hiện tại không có thật.", "o": ["have", "will have", "am", "had"], "q": "If I ___ one million dong, I would buy a good English dictionary."}, {"a": 0, "e": "Sau enjoy phải dùng động từ thêm -ing.", "o": ["playing", "to play", "play", "plays"], "q": "My sister enjoys ___ badminton with her friends after school."}, {"a": 2, "e": "Câu chính khẳng định ở hiện tại hoàn thành với have nên đuôi phủ định dùng haven't và đại từ you.", "o": ["don't you", "didn't you", "haven't you", "isn't it"], "q": "You have finished your homework, ___?"}, {"a": 1, "e": "Tường thuật mệnh lệnh phủ định dùng told + người nghe + not to + động từ nguyên mẫu.", "o": ["don't make", "not to make", "not making", "no make"], "q": "Our teacher told us ___ so much noise during the test."}], "fix": [{"a": 0, "e": "Will phải lùi thành would, tomorrow đổi thành the next day, và said không cần người nghe ngay sau.", "o": ["Nam said that he would visit his grandparents the next day.", "Nam told that he would visit his grandparents the next day.", "Nam said that he would visits his grandparents the next day.", "Nam said that he will visited his grandparents tomorrow."], "q": "Nam said that he will visit his grandparents tomorrow."}, {"a": 2, "e": "Điều kiện loại 2: mệnh đề If dùng were, mệnh đề chính dùng would + động từ nguyên mẫu.", "o": ["If I were you, I will studies a little English every day.", "If I would be you, I would study a little English every day.", "If I were you, I would study a little English every day.", "If I am you, I would study a little English every day."], "q": "If I were you, I will study a little English every day."}, {"a": 3, "e": "Sau enjoy phải dùng động từ thêm -ing và chủ ngữ số ít nên động từ chính là enjoys.", "o": ["She enjoy reading comics before going to bed.", "She enjoys to reading comics before going to bed.", "She enjoys read comics before going to bed.", "She enjoys reading comics before going to bed."], "q": "She enjoys to read comics before going to bed."}, {"a": 1, "e": "Câu bắt đầu bằng Let's luôn đi với đuôi shall we.", "o": ["Let's go to the library together, don't we?", "Let's go to the library together, shall we?", "Let's go to the library together, shall you?", "Let's go to the library together, isn't it?"], "q": "Let's go to the library together, will you?"}, {"a": 2, "e": "Tell đi thẳng với người nghe, không có to ở giữa: told me not to + động từ nguyên mẫu.", "o": ["Mother told me don't stay up late before the exam.", "Mother said me not to stay up late before the exam.", "Mother told me not to stay up late before the exam.", "Mother told to me to not staying up late before the exam."], "q": "Mother told to me not to stay up late before the exam."}], "guided": [{"a": 2, "e": "Hiện tại tiếp diễn lùi thành quá khứ tiếp diễn khi tường thuật, và now đổi thành then.", "o": ["is revising", "revise", "was revising", "revises"], "q": "\"I am revising for the test now,\" Nam said. → Nam said that he ___ for the test then.", "rule": "reported1"}, {"a": 0, "e": "Quá khứ đơn bought lùi thành quá khứ hoàn thành had bought; yesterday đổi thành the day before.", "o": ["had bought", "buys", "will buy", "buy"], "q": "\"I bought a new pen yesterday,\" Mai said to me. → Mai told me that she ___ a new pen the day before.", "rule": "reported1"}, {"a": 3, "e": "Can lùi thành could trong câu tường thuật.", "o": ["can meet", "meet", "meets", "could meet"], "q": "\"We can meet at the library tomorrow,\" they said. → They said that they ___ at the library the next day.", "rule": "reported1"}, {"a": 1, "e": "Điều kiện loại 2 dùng were cho mọi chủ ngữ khi động từ là be.", "o": ["is", "were", "will be", "be"], "q": "If it ___ sunny this afternoon, we would play football in the school yard.", "rule": "cond2"}, {"a": 3, "e": "Mệnh đề If của điều kiện loại 2 dùng quá khứ đơn studied.", "o": ["studies", "study", "will study", "studied"], "q": "She would pass the entrance exam easily if she ___ more carefully.", "rule": "cond2"}, {"a": 0, "e": "Mệnh đề chính của điều kiện loại 2 dùng would + động từ nguyên mẫu.", "o": ["would", "will", "am", "do"], "q": "If I were you, I ___ apologise to her right away.", "rule": "cond2"}, {"a": 2, "e": "Sau finish phải dùng động từ thêm -ing.", "o": ["to write", "write", "writing", "writes"], "q": "He finished ___ his essay at nine o'clock last night.", "rule": "gerund1"}, {"a": 1, "e": "Sau decide phải dùng to + động từ nguyên mẫu.", "o": ["go", "to go", "going", "goes"], "q": "They decided ___ to the museum by bus instead of walking.", "rule": "gerund1"}, {"a": 0, "e": "Nhắc việc sắp phải làm dùng remember + to + động từ nguyên mẫu.", "o": ["to lock", "locking", "lock", "locks"], "q": "Remember ___ the classroom door when you leave.", "rule": "gerund1"}, {"a": 3, "e": "Never làm câu mang nghĩa phủ định nên đuôi phải khẳng định; động từ eats ở hiện tại đơn nên dùng does.", "o": ["doesn't she", "didn't she", "isn't she", "does she"], "q": "She never eats spicy food, ___?", "rule": "tagq"}, {"a": 2, "e": "Câu bắt đầu bằng Let's luôn dùng đuôi shall we.", "o": ["will you", "do we", "shall we", "don't we"], "q": "Let's clean the classroom before the lesson, ___?", "rule": "tagq"}, {"a": 1, "e": "Câu mệnh lệnh thường dùng đuôi will you.", "o": ["shall we", "will you", "do you", "aren't you"], "q": "Open the window, please, ___?", "rule": "tagq"}], "mini": [{"a": 1, "e": "Can lùi thành could trong câu tường thuật.", "o": ["can", "could", "cans", "will can"], "q": "\"I can help you with this exercise,\" she said to me. → She told me that she ___ help me with that exercise."}, {"a": 3, "e": "Câu chính khẳng định với was nên đuôi phủ định dùng wasn't và đại từ it thay cho the test.", "o": ["didn't it", "isn't it", "don't it", "wasn't it"], "q": "The English test was quite difficult, ___?"}, {"a": 0, "e": "Sau want phải dùng to + động từ nguyên mẫu.", "o": ["to join", "joining", "join", "joins"], "q": "They want ___ the school English club this year."}, {"a": 2, "e": "Mệnh đề chính của điều kiện loại 2 dùng would + động từ nguyên mẫu.", "o": ["will", "are", "would", "do"], "q": "If we had more time, we ___ visit the museum near our school."}, {"a": 3, "e": "Last week khi tường thuật đổi thành the week before, và met lùi thành had met.", "o": ["next week", "the following week", "tomorrow", "the week before"], "q": "\"I met her last week,\" he said. → He said that he had met her ___."}, {"a": 1, "e": "Sau avoid phải dùng động từ thêm -ing.", "o": ["to make", "making", "make", "makes"], "q": "Please avoid ___ the same spelling mistakes in your writing."}, {"a": 2, "e": "Hardly mang nghĩa phủ định nên đuôi khẳng định; động từ hiện tại đơn arrives nên dùng does.", "o": ["doesn't he", "isn't he", "does he", "didn't he"], "q": "He hardly ever arrives late for class, ___?"}, {"a": 0, "e": "Điều kiện loại 2 dùng were cho mọi chủ ngữ khi động từ là be.", "o": ["were", "is", "will be", "be"], "q": "If she ___ a bird, she would fly over the mountains."}, {"a": 2, "e": "Tường thuật lời dặn dùng told + người nghe + to + động từ nguyên mẫu.", "o": ["get", "getting", "to get", "gets"], "q": "My father told me ___ up early to revise my lessons."}, {"a": 1, "e": "Nhớ một việc đã xảy ra trong quá khứ dùng remember + động từ thêm -ing.", "o": ["to meet", "meeting", "meet", "meets"], "q": "I remember ___ him at the market last year."}], "reading": {"qs": [{"a": 2, "e": "Bài đọc nói Minh chưa từng nhìn thấy một con bò thật trước chuyến đi.", "o": ["He had seen many cows before.", "He would feed the chickens after lunch.", "He had never seen a real cow before.", "He lived on a farm outside the town."], "q": "What did Minh say on the bus?"}, {"a": 0, "e": "Cô Lan nói sau bữa trưa cả lớp sẽ cho gà ăn.", "o": ["Feed the chickens.", "Pick fresh vegetables.", "Learn how to make cheese.", "Swim in the lake."], "q": "What did Mrs Lan tell the students they would do after lunch?"}, {"a": 1, "e": "Trời bắt đầu mưa nên các bạn dừng lại để mặc áo mưa; đây là stop + to V, dừng để làm việc khác.", "o": ["To pick more vegetables.", "To put on their raincoats.", "To make cheese with Mr Hai.", "To thank Mr Hai."], "q": "Why did the students stop in the afternoon?"}, {"a": 3, "e": "Ông Hai nói nếu sống ở thành phố, ông sẽ nhớ cuộc sống yên tĩnh ở nông trại.", "o": ["The noise of the city.", "The chickens on the farm.", "The organic vegetables.", "The quiet life on the farm."], "q": "What would Mr Hai miss if he lived in the city?"}, {"a": 0, "e": "Người viết ước trường có một khu vườn như của ông Hai để học sinh tự trồng thức ăn.", "o": ["A garden like Mr Hai's.", "A lake near the classrooms.", "A bus for school trips.", "A farm with many cows."], "q": "What does the writer wish the school had?"}], "text": "<p>Last Saturday, Class 9A visited a small farm outside the town. On the bus, Minh said that he had never seen a real cow before. Mrs Lan told us that we would feed the chickens after lunch. She also reminded us to stay away from the lake. \"The water is deep, isn't it?\" she said, and we all nodded.</p><p>At the farm, we enjoyed picking fresh vegetables and hoped to learn how to make cheese. The farmer, Mr Hai, explained that he got up at five every morning. He said that his family had grown organic vegetables for ten years. When I asked about his work, he smiled and said, \"If I lived in the city, I would miss this quiet life.\"</p><p>In the afternoon, it started to rain, so we stopped to put on our raincoats. Linh said that she would come back with her parents the following month. Before leaving, Mrs Lan said, \"Let's thank Mr Hai, shall we?\" We thanked him warmly. If our school had a garden like his, students would love growing their own food. It was a simple trip, but we learned a lot.</p>", "title": "A Day on the Farm"}, "remember3": ["⚠️ Say không có người nghe ngay sau, tell bắt buộc có người nghe: said that... nhưng told me that... — đừng viết told that.", "⚠️ Điều kiện loại 2: mệnh đề If dùng quá khứ đơn (be → were), mệnh đề chính dùng would/could + V — không đặt would ngay sau If.", "⚠️ Câu có never, hardly, nobody đã mang nghĩa phủ định nên đuôi phải khẳng định; Let's ... , shall we? còn mệnh lệnh ..., will you?"], "subtitle": "Câu tường thuật · Điều kiện loại 2 · V-ing hay to V · Câu hỏi đuôi", "title": "Grammar Rescue — Vòng 3 · Bài 2 — Reported Speech, Conditionals & More", "ts10mcq": [{"a": 3, "e": "You trong câu gốc chỉ Lan nên khi tường thuật phải đổi thành her; tonight đổi thành that night.", "o": ["me", "him", "she", "her"], "q": "\"I will call you tonight,\" he said to Lan. → He told Lan that he would call ___ that night."}, {"a": 1, "e": "Mệnh đề chính có would nên đây là điều kiện loại 2; mệnh đề If dùng quá khứ đơn.", "o": ["study", "studied", "studies", "will study"], "q": "If Lan ___ harder, she would get better marks in English."}, {"a": 2, "e": "Dừng lại để làm một việc khác dùng stop + to + động từ nguyên mẫu.", "o": ["buy", "buying", "to buy", "bought"], "q": "On the way home, we stopped ___ some bread for breakfast tomorrow."}, {"a": 0, "e": "Câu chính khẳng định với modal can nên đuôi phủ định dùng can't và đại từ they.", "o": ["can't they", "don't they", "aren't they", "couldn't they"], "q": "They can swim very well, ___?"}, {"a": 1, "e": "Khi có người nghe me ngay sau động từ và mệnh đề that, phải dùng told.", "o": ["said", "told", "spoke", "talked"], "q": "She ___ me that she was tired after the long trip."}, {"a": 3, "e": "Sau avoid phải dùng động từ thêm -ing, ở đây là being.", "o": ["to being", "be", "to be", "being"], "q": "He avoided ___ late for the first lesson by leaving home early."}], "ts10wr": [{"accept": ["hoa said that she was doing her homework then", "hoa said she was doing her homework then"], "cue": "\"I am doing my homework now,\" Hoa said. (Rewrite in reported speech.)", "e": "Am doing lùi thành was doing; I/my đổi thành she/her; now đổi thành then.", "model": "Hoa said that she was doing her homework then."}, {"accept": ["if i knew his address i could visit him", "if i knew his address i would visit him", "if i knew his address i would be able to visit him"], "cue": "Because I don't know his address, I can't visit him. (Rewrite with If ... type 2.)", "e": "Hiện tại không biết địa chỉ nên không thăm được; điều kiện loại 2: If I knew ..., I could visit ...", "model": "If I knew his address, I could visit him."}, {"accept": ["she hopes to become a doctor"], "cue": "Becoming a doctor is her dream. (Rewrite using hope.)", "e": "Sau hope dùng to + động từ nguyên mẫu: hopes to become.", "model": "She hopes to become a doctor."}, {"accept": ["nobody called you yesterday did they"], "cue": "Nobody called you yesterday, ___? (Add a tag question.)", "e": "Nobody mang nghĩa phủ định nên đuôi khẳng định; động từ quá khứ đơn called nên dùng did, và nobody được thay bằng they ở đuôi.", "model": "Nobody called you yesterday, did they?"}]};
+const state = { diag:{score:0,done:0}, guided:{score:0}, bwr:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, rd:{score:0}, mini:{score:0} };
+const BWR_TOTAL = Object.values(DATA.blockWr).reduce(function(n, arr){ return n + arr.length; }, 0);
+const TOTAL = DATA.guided.length + BWR_TOTAL + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.reading.qs.length + DATA.mini.length;
+document.getElementById('hTitle').textContent = '🛟 ' + DATA.title;
+document.getElementById('hSub').textContent = DATA.subtitle;
+document.getElementById('rdTitle').textContent = DATA.reading.title;
+document.getElementById('rdText').innerHTML = DATA.reading.text;
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function totalScore(){ return state.guided.score + state.bwr.score + state.ts.score + state.wr.score + state.fix.score + state.rd.score + state.mini.score; }
+function updTotal(){ document.getElementById('totalChip').textContent = totalScore() + ' / ' + TOTAL; }
+const MALE_HINT = /\bmale\b|ryan|george|daniel|arthur|brian|guy/i;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return vs.find(function(v){ return /en[-_]GB/i.test(v.lang) && !MALE_HINT.test(v.name); })
+      || vs.find(function(v){ return /en[-_]GB/i.test(v.lang); })
+      || vs.find(function(v){ return /^en/i.test(v.lang); }) || null;
+}
+function speakText(t){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const clean = t.replace(/<[^>]+>/g,' ').replace(/_+/g,' blank ').replace(/\s+/g,' ').trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'en-GB'; u.rate = 0.92;
+  const v = pickVoice(); if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){ if(window.speechSynthesis) speechSynthesis.cancel(); }
+function speakPassage(){ speakText(DATA.reading.title + '. ' + DATA.reading.text); }
+if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; }
+function ttsBtns(text){
+  const wrap = document.createElement('span');
+  const b1 = document.createElement('button'); b1.className = 'btn tts'; b1.textContent = '🔊 Nghe';
+  b1.addEventListener('click', function(){ speakText(text); });
+  const b2 = document.createElement('button'); b2.className = 'btn tts'; b2.textContent = '⏹';
+  b2.addEventListener('click', stopSpeak);
+  wrap.appendChild(b1); wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(b2);
+  return wrap;
+}
+function makeMCQ(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  let html = '<div class="qtext">' + numLabel + '. ' + it.q + '</div><div class="opts">';
+  it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
+  html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div><div class="explain"></div>';
+  div.innerHTML = html;
+  div.querySelector('.qfoot').appendChild(ttsBtns(it.q + ' ' + it.o.join('. ')));
+  let sel = -1, checked = false;
+  const optBtns = div.querySelectorAll('.opt');
+  optBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(checked) return;
+      sel = parseInt(b.dataset.j, 10);
+      optBtns.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    if(sel < 0){ alert('Chọn một đáp án trước đã nhé!'); return; }
+    checked = true;
+    const ok = sel === it.a;
+    if(ok) state[secKey].score++;
+    optBtns.forEach(function(b, j){
+      b.disabled = true;
+      if(j === it.a) b.classList.add('correct');
+      else if(j === sel) b.classList.add('wrong');
+    });
+    const ex = div.querySelector('.explain');
+    ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
+    ex.classList.add('show');
+    this.disabled = true;
+    if(secKey === 'diag'){
+      state.diag.done++;
+      if(state.diag.done === DATA.diag.length){
+        document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
+      }
+    }
+    updTotal();
+  });
+  return div;
+}
+function makeWriting(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  div.innerHTML = '<div class="qtext">' + numLabel + '. ' + it.cue + '</div>' +
+    '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
+    '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
+    '<div class="model"></div><div class="explain"></div>';
+  div.querySelector('.qfoot').appendChild(ttsBtns(it.cue));
+  let checked = false;
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    const v = norm(div.querySelector('.wrInput').value);
+    if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
+    checked = true;
+    const ok = it.accept.map(norm).indexOf(v) >= 0;
+    if(ok) state[secKey].score++;
+    const m = div.querySelector('.model');
+    m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
+    m.classList.add('show');
+    const ex = div.querySelector('.explain');
+    ex.textContent = it.e; ex.classList.add('show');
+    this.disabled = true;
+    div.querySelector('.wrInput').disabled = true;
+    updTotal();
+  });
+  return div;
+}
+function renderBlocks(){
+  const box = document.getElementById('blockBox');
+  DATA.cards.forEach(function(c, ci){
+    const fc = document.createElement('div'); fc.className = 'fcard';
+    let html = '<h3>Thẻ ' + (ci+1) + ' — ' + c.title + '</h3>';
+    if(c.tables && c.tables.length){
+      c.tables.forEach(function(t){
+        html += '<div class="gtableWrap"><div class="gtableCap">📋 ' + t.caption + '</div><table class="gtable"><thead><tr>' +
+          t.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          t.rows.map(function(r){ return '<tr>' + r.map(function(cell){ return '<td>' + cell + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div>';
+      });
+    } else {
+      html += '<div class="formula">' + c.formula + '</div>';
+    }
+    c.ex.forEach(function(e){ html += '<div class="ex">✅ ' + e + '</div>'; });
+    html += '<div class="ex"><span class="wrong">✗ ' + c.wrong + '</span> → <span class="right">✓ ' + c.right + '</span></div>';
+    html += '<div class="note">💡 ' + c.note + '</div>';
+    fc.innerHTML = html;
+    box.appendChild(fc);
+    const key = c.key;
+    const gItems = DATA.guided.filter(function(q){ return q.rule === key; });
+    if(gItems.length){
+      const lab = document.createElement('div'); lab.className = 'blockLabel';
+      lab.textContent = '✏️ Luyện ngay — ' + c.title;
+      box.appendChild(lab);
+      gItems.forEach(function(it, i){ box.appendChild(makeMCQ(it, 'guided', i+1)); });
+    }
+    const wItems = (DATA.blockWr && DATA.blockWr[key]) || [];
+    if(wItems.length){
+      const lab2 = document.createElement('div'); lab2.className = 'blockLabel';
+      lab2.textContent = '✍️ Viết lại câu — ' + c.title;
+      box.appendChild(lab2);
+      wItems.forEach(function(it, i){ box.appendChild(makeWriting(it, 'bwr', i+1)); });
+    }
+  });
+}
+function renderInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeMCQ(it, secKey, i+1)); });
+}
+function renderWritingInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeWriting(it, secKey, i+1)); });
+}
+function buildReport(){
+  const name = document.getElementById('stuName').value.trim() || 'Hải Thụy';
+  document.getElementById('rpName').textContent = name;
+  document.getElementById('rpDiag').textContent = state.diag.score + ' / ' + DATA.diag.length;
+  document.getElementById('rpGuided').textContent = state.guided.score + ' / ' + DATA.guided.length;
+  document.getElementById('rpBwr').textContent = state.bwr.score + ' / ' + BWR_TOTAL;
+  document.getElementById('rpTs').textContent = state.ts.score + ' / ' + DATA.ts10mcq.length;
+  document.getElementById('rpWr').textContent = state.wr.score + ' / ' + DATA.ts10wr.length;
+  document.getElementById('rpFix').textContent = state.fix.score + ' / ' + DATA.fix.length;
+  document.getElementById('rpRd').textContent = state.rd.score + ' / ' + DATA.reading.qs.length;
+  document.getElementById('rpMini').textContent = state.mini.score + ' / ' + DATA.mini.length;
+  const t = totalScore();
+  document.getElementById('rpTotal').textContent = t + ' / ' + TOTAL;
+  const pct = t / TOTAL;
+  document.getElementById('rpMsg').textContent = pct >= 0.85 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (pct >= 0.65 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (pct >= 0.45 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại từng thẻ lí thuyết và làm lại từng phần nhé 🛟'));
+  document.getElementById('rpRemember').innerHTML = '<div style="font-weight:800;color:var(--bad)">3 LỖI CẦN NHỚ CỦA BÀI NÀY:</div>' + DATA.remember3.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  document.getElementById('reportCard').style.display = 'block';
+}
+renderInto('diagBox', DATA.diag, 'diag');
+renderBlocks();
+renderInto('ts10Box', DATA.ts10mcq, 'ts');
+renderWritingInto('ts10wrBox', DATA.ts10wr, 'wr');
+renderInto('fixBox', DATA.fix, 'fix');
+renderInto('rdBox', DATA.reading.qs, 'rd');
+renderInto('miniBox', DATA.mini, 'mini');
+updTotal();
+const sb = document.getElementById('scrollBtn');
+function updScrollBtn(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  sb.textContent = atBottom ? '⬆' : '⬇';
+}
+sb.addEventListener('click', function(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  window.scrollTo({ top: atBottom ? 0 : document.body.scrollHeight, behavior:'smooth' });
+});
+window.addEventListener('scroll', updScrollBtn);
+</script>
+</body>
+</html>
