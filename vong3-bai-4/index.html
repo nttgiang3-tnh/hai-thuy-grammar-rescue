@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Rescue — Hải Thụy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --indigo:#4f46e5; --indigo-d:#3730a3; --teal:#0d9488; --bg:#eef2ff; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --good:#16a34a; --bad:#dc2626; --line:#e2e8f0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:19px; line-height:1.55; }
+  .wrap{ max-width:860px; margin:0 auto; padding:18px 14px 60px; }
+  header.hero{ background:linear-gradient(135deg,var(--indigo),#7c3aed); color:#fff; border-radius:20px; padding:26px 24px; box-shadow:0 10px 30px rgba(79,70,229,.35); }
+  header.hero h1{ font-size:30px; font-weight:800; line-height:1.25; }
+  header.hero p{ opacity:.92; margin-top:6px; font-size:17px; }
+  .nameRow{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .nameRow input{ flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px; border-radius:12px; border:none; }
+  .scoreBar{ position:sticky; top:0; z-index:5; margin:16px 0; background:var(--card); border:2px solid var(--line); border-radius:14px; padding:10px 16px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-weight:700; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+  .scoreBar .chip{ background:var(--bg); border-radius:999px; padding:4px 14px; }
+  section{ background:var(--card); border-radius:18px; padding:22px; margin:18px 0; box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  section h2{ font-size:24px; color:var(--indigo-d); margin-bottom:6px; }
+  section .sub{ color:var(--muted); font-size:16.5px; margin-bottom:14px; }
+  .fcard{ border:2px solid var(--line); border-left:8px solid var(--indigo); border-radius:14px; padding:16px 18px; margin:12px 0; background:#fbfbff; }
+  .fcard h3{ font-size:20px; color:var(--indigo-d); margin-bottom:6px; }
+  .fcard .formula{ font-weight:700; background:#eef2ff; border-radius:10px; padding:10px 12px; margin:8px 0; white-space:pre-line; }
+  .fcard .ex{ color:#334155; margin:4px 0; }
+  .fcard .wrong{ color:var(--bad); text-decoration:line-through; }
+  .fcard .right{ color:var(--good); font-weight:700; }
+  .fcard .note{ color:var(--muted); font-size:16.5px; margin-top:6px; }
+  .gtableWrap{ overflow-x:auto; margin:12px 0; }
+  .gtableCap{ font-weight:800; color:var(--indigo-d); font-size:17.5px; margin-bottom:6px; }
+  table.gtable{ width:100%; border-collapse:collapse; background:#fff; font-size:16.5px; line-height:1.5; }
+  table.gtable th{ background:var(--indigo); color:#fff; text-align:left; padding:9px 12px; font-size:16.5px; }
+  table.gtable td{ border:1.5px solid var(--line); padding:9px 12px; vertical-align:top; }
+  table.gtable tr:nth-child(even) td{ background:#f5f7ff; }
+  table.gtable td b{ color:var(--indigo-d); }
+  .blockLabel{ font-weight:800; color:var(--teal); margin:18px 0 4px; font-size:17px; text-transform:uppercase; letter-spacing:.4px; }
+  .q{ border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; }
+  .q .qtext{ font-weight:700; margin-bottom:10px; }
+  .opts{ display:grid; gap:8px; }
+  .opt{ text-align:left; font:inherit; font-size:18px; background:#f8fafc; border:2px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  .opt:hover{ border-color:var(--indigo); }
+  .opt.sel{ border-color:var(--indigo); background:#eef2ff; font-weight:700; }
+  .opt.correct{ border-color:var(--good); background:#f0fdf4; }
+  .opt.wrong{ border-color:var(--bad); background:#fef2f2; }
+  .opt:disabled{ cursor:default; opacity:.92; }
+  .qfoot{ margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button.btn{ font:inherit; font-weight:700; border:none; border-radius:10px; padding:9px 20px; cursor:pointer; background:var(--indigo); color:#fff; }
+  button.btn.teal{ background:var(--teal); } button.btn:disabled{ background:#cbd5e1; cursor:default; }
+  button.btn.tts{ background:#fff; color:var(--indigo-d); border:2px solid var(--indigo); padding:7px 14px; }
+  .explain{ display:none; margin-top:10px; background:#fffbeb; border:1.5px dashed #d97706; border-radius:10px; padding:10px 12px; font-size:17px; }
+  .explain.show{ display:block; }
+  .wrInput{ width:100%; font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--line); border-radius:10px; margin-top:8px; }
+  .model{ display:none; margin-top:8px; color:var(--good); font-weight:700; }
+  .model.show{ display:block; }
+  .passage{ background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:18px; margin-bottom:8px; }
+  .passage h3{ color:var(--indigo-d); margin-bottom:8px; }
+  .reportCard{ border:3px solid var(--indigo); border-radius:18px; padding:22px; background:#fbfbff; }
+  .reportCard h3{ text-align:center; color:var(--indigo-d); font-size:24px; }
+  .scoreRow{ display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1.5px dashed var(--line); font-weight:600; }
+  .scoreRow.total{ font-size:22px; color:var(--indigo-d); border-bottom:none; }
+  .remember{ background:#fef2f2; border:2px solid #fecaca; border-radius:14px; padding:14px 18px; margin-top:14px; }
+  .remember div{ margin:5px 0; font-weight:600; }
+  footer{ text-align:center; color:var(--muted); font-size:14.5px; margin-top:26px; }
+  #scrollBtn{ position:fixed; right:16px; bottom:16px; width:52px; height:52px; border-radius:50%; border:none; background:var(--indigo); color:#fff; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(79,70,229,.4); z-index:9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+    <div class="nameRow"><input id="stuName" type="text" placeholder="Họ và tên của em…"></div>
+  </header>
+  <div class="scoreBar">
+    <span>🏆 Grammar Score:</span><span class="chip" id="totalChip">0 / 0</span>
+    <span style="color:var(--muted);font-weight:600">Làm đúng ngay lần Check đầu tiên mới được điểm nhé!</span>
+  </div>
+  <section>
+    <h2>🔍 Phần 0 — Chẩn đoán nhanh</h2>
+    <p class="sub">5 câu kiểm tra nhanh để biết mình đang hổng chỗ nào. Phần này không tính vào điểm Grammar — cứ làm thật, sai cũng không sao!</p>
+    <div id="diagBox"></div>
+    <p class="sub" id="diagResult" style="font-weight:700;color:var(--indigo-d)"></p>
+  </section>
+  <section>
+    <h2>🃏 Phần 1 — Ôn từng điểm ngữ pháp</h2>
+    <p class="sub">Mỗi điểm ngữ pháp có: <b>bảng lí thuyết chi tiết → bài tập trắc nghiệm → viết lại câu</b>, học xong điểm nào luyện ngay điểm đó cho chắc. Bấm 🔊 để nghe đọc câu hỏi.</p>
+    <div id="blockBox"></div>
+  </section>
+  <section>
+    <h2>🎯 Phần 2 — Dạng đề Tuyển sinh 10</h2>
+    <p class="sub">Đúng format đề thi thật: trắc nghiệm + viết lại câu tổng hợp. Với câu viết lại, gõ câu của em rồi bấm Check.</p>
+    <div id="ts10Box"></div>
+    <div id="ts10wrBox"></div>
+  </section>
+  <section>
+    <h2>🔧 Phần 3 — Sửa lỗi sai</h2>
+    <p class="sub">Mỗi câu dưới đây có MỘT lỗi ngữ pháp. Chọn phiên bản đã sửa đúng hoàn toàn.</p>
+    <div id="fixBox"></div>
+  </section>
+  <section>
+    <h2>📖 Phần 4 — Đọc hiểu</h2>
+    <p class="sub">Bài đọc này dùng chính các điểm ngữ pháp vừa ôn. Đọc kĩ rồi trả lời câu hỏi.</p>
+    <div class="passage"><h3 id="rdTitle"></h3><div id="rdText"></div>
+      <div class="qfoot"><button class="btn tts" onclick="speakPassage()">🔊 Nghe bài đọc</button><button class="btn tts" onclick="stopSpeak()">⏹ Dừng</button></div>
+    </div>
+    <div id="rdBox"></div>
+  </section>
+  <section>
+    <h2>🌀 Phần 5 — Mini-test tổng hợp</h2>
+    <p class="sub">10 câu trộn tất cả các điểm đã ôn. Cố gắng làm đúng ngay lần đầu!</p>
+    <div id="miniBox"></div>
+  </section>
+  <section>
+    <h2>🏅 Report Card</h2>
+    <p class="sub">Làm xong hết các phần, bấm nút để xem thẻ báo cáo rồi chụp màn hình gửi cho cô nhé.</p>
+    <button class="btn teal" onclick="buildReport()">Xem thẻ báo cáo</button>
+    <div class="reportCard" id="reportCard" style="display:none;margin-top:16px">
+      <h3>🌟 GRAMMAR REPORT 🌟</h3>
+      <div style="text-align:center;font-weight:700;margin:6px 0" id="rpName"></div>
+      <div class="scoreRow"><span>🔍 Chẩn đoán (không tính điểm)</span><span id="rpDiag"></span></div>
+      <div class="scoreRow"><span>✏️ Luyện trắc nghiệm theo điểm</span><span id="rpGuided"></span></div>
+      <div class="scoreRow"><span>✍️ Viết lại câu theo điểm</span><span id="rpBwr"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — trắc nghiệm</span><span id="rpTs"></span></div>
+      <div class="scoreRow"><span>🎯 Dạng đề TS10 — viết lại câu</span><span id="rpWr"></span></div>
+      <div class="scoreRow"><span>🔧 Sửa lỗi sai</span><span id="rpFix"></span></div>
+      <div class="scoreRow"><span>📖 Đọc hiểu</span><span id="rpRd"></span></div>
+      <div class="scoreRow"><span>🌀 Mini-test tổng hợp</span><span id="rpMini"></span></div>
+      <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
+      <p style="text-align:center;margin-top:10px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
+      <div class="remember" id="rpRemember"></div>
+    </div>
+  </section>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</div>
+<button id="scrollBtn" title="Cuộn xuống">⬇</button>
+<script>
+const DATA = {"title": "Grammar Rescue — Vòng 3 · Bài 4 — Advanced Passive, Relatives, Reported Speech & Conditionals", "subtitle": "Bị động nâng cao · whose/where/when · Tường thuật câu hỏi & mệnh lệnh · Điều kiện tổng hợp", "cards": [{"key": "passive2", "title": "Passive voice nâng cao", "formula": "will be + V3 · can/must/should be + V3 · have/has been + V3", "ex": ["The new sports hall will be opened next month.", "Our homework has been checked by the teacher."], "wrong": "The homework must be do tonight.", "right": "The homework must be done tonight.", "note": "Sau will/modal luôn là be + V3; hiện tại hoàn thành bị động là have/has been + V3. Đừng quên be/been và đừng dùng V1 sau be.", "tables": [{"caption": "Bảng 1 — Bị động với will, modal và hiện tại hoàn thành", "head": ["Trường hợp", "Công thức", "Ví dụ trọn câu (dịch)"], "rows": [["Tương lai đơn", "S + will be + V3", "The new canteen will be opened next week. (Căng tin mới sẽ được mở vào tuần tới.)"], ["Can / could", "S + can/could be + V3", "This problem can be solved in two ways. (Bài toán này có thể được giải theo hai cách.)"], ["Must", "S + must be + V3", "Library books must be returned on time. (Sách thư viện phải được trả đúng hạn.)"], ["Should", "S + should be + V3", "School uniforms should be kept clean. (Đồng phục học sinh nên được giữ sạch sẽ.)"], ["Hiện tại hoàn thành (số ít)", "S + has been + V3", "Our classroom has been repainted this summer. (Lớp học của chúng em đã được sơn lại vào mùa hè này.)"], ["Hiện tại hoàn thành (số nhiều)", "S + have been + V3", "Many trees have been planted in the school yard. (Nhiều cây đã được trồng trong sân trường.)"]]}, {"caption": "Bảng 2 — Cách đổi sang bị động và lỗi hay gặp", "head": ["Bước / lỗi", "Cách làm đúng", "Ví dụ trọn câu (dịch)"], "rows": [["Bước 1: đưa tân ngữ lên đầu", "Tân ngữ của câu chủ động thành chủ ngữ mới", "They will build a sports hall. → A sports hall will be built. (Họ sẽ xây một nhà thi đấu. → Một nhà thi đấu sẽ được xây.)"], ["Bước 2: giữ will/modal, thêm be", "will/modal + be + V3, không bỏ be", "Students must wear helmets. → Helmets must be worn. (Học sinh phải đội mũ bảo hiểm. → Mũ bảo hiểm phải được đội.)"], ["Bước 3: hiện tại hoàn thành thêm been", "have/has + been + V3, không bỏ been", "She has checked our homework. → Our homework has been checked. (Cô đã kiểm tra bài tập của chúng em. → Bài tập của chúng em đã được kiểm tra.)"], ["Lỗi: dùng V1 sau be", "Sau be/been phải là V3 (done, built, worn)", "The homework must be done tonight. (Bài tập về nhà phải được làm xong tối nay.)"], ["By + người thực hiện", "Chỉ thêm by O khi cần nhấn mạnh ai làm", "The posters have been made by Grade 9 students. (Các tấm áp phích đã được làm bởi học sinh lớp 9.)"]]}]}, {"key": "relative2", "title": "Relative clauses nâng cao", "formula": "whose + N (sở hữu) · where (nơi chốn) · when (thời gian) · why (lí do) · không xác định: , who/which/whose ... ,", "ex": ["That is the girl whose brother won the English contest.", "My hometown, which is famous for its river, is very peaceful."], "wrong": "My best friend, that lives near school, cycles with me.", "right": "My best friend, who lives near school, cycles with me.", "note": "whose luôn đi với một danh từ ngay sau nó. Mệnh đề không xác định có dấu phẩy và KHÔNG dùng that.", "tables": [{"caption": "Bảng 1 — whose / where / when / why", "head": ["Từ quan hệ", "Dùng khi nào", "Ví dụ trọn câu (dịch)"], "rows": [["whose + danh từ", "Chỉ sở hữu của người/vật đứng trước", "That is the girl whose brother won the contest. (Đó là cô gái mà anh trai của bạn ấy đã thắng cuộc thi.)"], ["where", "Thay cho nơi chốn (there / in/at + nơi)", "This is the park where we play badminton. (Đây là công viên nơi chúng em chơi cầu lông.)"], ["when", "Thay cho thời gian (then / at/on + thời gian)", "I remember the day when we first met. (Em nhớ ngày mà chúng em gặp nhau lần đầu.)"], ["why", "Đứng sau the reason để chỉ lí do", "I don't know the reason why he was absent. (Em không biết lí do vì sao bạn ấy vắng mặt.)"], ["who / which (ôn lại)", "who chỉ người, which chỉ vật", "The boy who sits next to me is very kind. (Bạn nam ngồi cạnh em rất tốt bụng.)"]]}, {"caption": "Bảng 2 — Mệnh đề xác định và không xác định", "head": ["Loại mệnh đề", "Dấu hiệu", "Ví dụ trọn câu (dịch)"], "rows": [["Xác định", "Không dấu phẩy; bỏ đi thì không rõ là ai/cái nào", "The student whose bike was stolen is my classmate. (Học sinh bị mất xe đạp là bạn cùng lớp của em.)"], ["Không xác định", "Có dấu phẩy; chỉ thêm thông tin phụ", "My best friend, who lives near school, cycles with me. (Bạn thân của em, người sống gần trường, đạp xe đi học cùng em.)"], ["Không xác định với tên riêng", "Tên riêng/địa danh đã rõ nên dùng dấu phẩy", "Da Lat, which many tourists visit in summer, is famous for cool weather. (Đà Lạt, nơi nhiều du khách đến vào mùa hè, nổi tiếng với thời tiết mát mẻ.)"], ["Cấm dùng that sau dấu phẩy", "Không xác định chỉ dùng who/which/whose", "Mr Nam, whose class won the contest, is our teacher. (Thầy Nam, người mà lớp của thầy đã thắng cuộc thi, là giáo viên của chúng em.)"]]}]}, {"key": "reported2", "title": "Reported questions & commands", "formula": "asked + if/whether + S + V (lùi thì) · asked + Wh-word + S + V (lùi thì) · told/asked + O + (not) to V", "ex": ["Lan asked me if I would join the English club.", "The teacher told us not to use phones during the test."], "wrong": "He asked me where did I live.", "right": "He asked me where I lived.", "note": "Câu hỏi tường thuật bỏ trợ động từ đảo ngữ, dùng trật tự S + V và lùi thì; mệnh lệnh dùng told/asked + tân ngữ + to V, phủ định là not to V.", "tables": [{"caption": "Bảng 1 — Tường thuật câu hỏi", "head": ["Loại câu hỏi", "Công thức", "Ví dụ trọn câu (dịch)"], "rows": [["Yes/No question", "asked + if/whether + S + V (lùi thì)", "\"Do you like comics?\" → Nam asked me if I liked comics. (\"Bạn có thích truyện tranh không?\" → Nam hỏi em có thích truyện tranh không.)"], ["Wh-question", "asked + Wh-word + S + V (lùi thì)", "\"Where do you live?\" → She asked me where I lived. (\"Bạn sống ở đâu?\" → Cô ấy hỏi em sống ở đâu.)"], ["Bỏ trợ động từ đảo ngữ", "Không giữ do/did trước chủ ngữ", "\"What time does the lesson start?\" → He asked what time the lesson started. (\"Mấy giờ tiết học bắt đầu?\" → Anh ấy hỏi mấy giờ tiết học bắt đầu.)"], ["Lùi thì: will → would, can → could", "Động từ lùi một bậc về quá khứ", "\"Will you join us?\" → Minh asked if I would join them. (\"Bạn sẽ tham gia cùng chúng mình chứ?\" → Minh hỏi em có tham gia cùng các bạn không.)"], ["Đổi từ chỉ thời gian", "tomorrow → the next day; yesterday → the day before", "\"Can you help me tomorrow?\" → He asked if I could help him the next day. (\"Ngày mai bạn giúp mình được không?\" → Anh ấy hỏi em ngày hôm sau có giúp được không.)"]]}, {"caption": "Bảng 2 — Tường thuật câu mệnh lệnh và yêu cầu", "head": ["Trường hợp", "Công thức", "Ví dụ trọn câu (dịch)"], "rows": [["Mệnh lệnh khẳng định", "told + O + to V", "\"Open your books,\" the teacher said. → The teacher told us to open our books. (\"Mở sách ra,\" cô giáo nói. → Cô giáo bảo chúng em mở sách ra.)"], ["Mệnh lệnh phủ định", "told + O + not to V", "\"Don't talk in class,\" she said. → She told us not to talk in class. (\"Đừng nói chuyện trong lớp,\" cô nói. → Cô bảo chúng em không nói chuyện trong lớp.)"], ["Yêu cầu lịch sự (please)", "asked + O + to V", "\"Please open the window,\" she said. → She asked me to open the window. (\"Làm ơn mở cửa sổ,\" cô ấy nói. → Cô ấy nhờ em mở cửa sổ.)"], ["Yêu cầu phủ định lịch sự", "asked + O + not to V", "\"Please don't be late,\" Mum said. → Mum asked me not to be late. (\"Làm ơn đừng đến muộn,\" mẹ nói. → Mẹ dặn em đừng đến muộn.)"]]}]}, {"key": "condmix", "title": "Conditionals tổng hợp", "formula": "Loại 1: If + S + V(hiện tại), S + will + V · Loại 2: If + S + V(quá khứ)/were, S + would + V · unless = if ... not", "ex": ["If it rains tomorrow, we will stay at home.", "If I were you, I would revise a little every day."], "wrong": "Unless you don't hurry, you will be late.", "right": "Unless you hurry, you will be late.", "note": "Unless đã mang nghĩa phủ định nên mệnh đề sau unless không thêm not. Loại 1 nói việc có thể xảy ra, loại 2 nói việc không thật ở hiện tại.", "tables": [{"caption": "Bảng 1 — Phân biệt điều kiện loại 1 và loại 2", "head": ["Loại", "Công thức và cách dùng", "Ví dụ trọn câu (dịch)"], "rows": [["Loại 1 (có thể xảy ra)", "If + S + V(hiện tại đơn), S + will + V", "If it rains tomorrow, we will stay at home. (Nếu ngày mai trời mưa, chúng em sẽ ở nhà.)"], ["Loại 2 (không thật ở hiện tại)", "If + S + V(quá khứ đơn), S + would + V", "If I had more free time, I would learn the piano. (Nếu em có nhiều thời gian rảnh hơn, em sẽ học đàn piano.)"], ["Loại 2 với động từ be", "If + S + were ... (dùng were cho mọi chủ ngữ)", "If she were taller, she would join the basketball team. (Nếu bạn ấy cao hơn, bạn ấy sẽ tham gia đội bóng rổ.)"], ["Khuyên ai đó", "If I were you, I would + V", "If I were you, I would revise a little every day. (Nếu em là bạn, em sẽ ôn bài một ít mỗi ngày.)"]]}, {"caption": "Bảng 2 — Unless và cách đổi câu", "head": ["Trường hợp", "Công thức", "Ví dụ trọn câu (dịch)"], "rows": [["Unless = if ... not", "Unless + S + V(khẳng định), mệnh đề chính", "Unless you hurry, you will be late. (Nếu bạn không nhanh lên, bạn sẽ bị muộn.)"], ["Đổi if ... not → unless", "Bỏ not/don't sau unless", "If you don't wear a helmet, you may be fined. → Unless you wear a helmet, you may be fined. (Nếu bạn không đội mũ bảo hiểm, bạn có thể bị phạt. → Trừ khi bạn đội mũ bảo hiểm, bạn có thể bị phạt.)"], ["Lỗi hay gặp: unless + not", "Không viết Unless you don't ...", "Unless you study harder, you will fail the exam. (Nếu bạn không học chăm hơn, bạn sẽ trượt kỳ thi.)"], ["Dấu hiệu nhận biết loại", "tomorrow/next week → loại 1; việc tưởng tượng, trái thực tế → loại 2", "If we lived near the sea, we would go swimming every morning. (Nếu chúng em sống gần biển, chúng em sẽ đi bơi mỗi sáng.)"]]}]}], "diag": [{"q": "The new library ___ before the new school year starts.", "o": ["will finish", "will be finished", "finishes yesterday", "has finish"], "a": 1, "e": "Thư viện là vật chịu tác động và việc xảy ra trong tương lai: will be + V3."}, {"q": "I know a girl ___ mother teaches Maths at our school.", "o": ["who", "whom", "whose", "which"], "a": 2, "e": "Trước danh từ mother cần từ chỉ sở hữu: whose + danh từ."}, {"q": "Lan asked me ___ I had finished my homework.", "o": ["if", "that", "do", "did"], "a": 0, "e": "Câu hỏi Yes/No khi tường thuật dùng if/whether + S + V lùi thì."}, {"q": "Unless you hurry, you ___ late for the first lesson.", "o": ["would be", "were", "have been yesterday", "will be"], "a": 3, "e": "Unless + hiện tại đơn là điều kiện loại 1, mệnh đề chính dùng will + V."}, {"q": "Our classroom ___ with new posters this week.", "o": ["has decorated", "has been decorated", "decorate", "decorating"], "a": 1, "e": "Lớp học được trang trí, this week gợi hiện tại hoàn thành bị động: has been + V3."}], "guided": [{"q": "Helmets ___ when riding a motorbike.", "o": ["must be worn", "must wear", "must be wear", "must worn"], "a": 0, "e": "Modal bị động: must be + V3; mũ bảo hiểm được đội.", "rule": "passive2"}, {"q": "This bridge ___ by next Tet.", "o": ["will complete", "completes", "will be completed", "complete"], "a": 2, "e": "Cây cầu sẽ được hoàn thành trong tương lai: will be + V3.", "rule": "passive2"}, {"q": "Many trees ___ in the school yard since last month.", "o": ["have planted", "have been planted", "has been planted", "planting"], "a": 1, "e": "Chủ ngữ số nhiều và since gợi hiện tại hoàn thành bị động: have been + V3.", "rule": "passive2"}, {"q": "The student ___ bike was stolen yesterday is my classmate.", "o": ["who", "which", "where", "whose"], "a": 3, "e": "Trước danh từ bike cần whose để chỉ sở hữu.", "rule": "relative2"}, {"q": "This is the park ___ we often play badminton after school.", "o": ["which", "where", "whose", "why"], "a": 1, "e": "Park là nơi chốn và mệnh đề sau đã đủ chủ-vị nên dùng where.", "rule": "relative2"}, {"q": "My best friend, ___ lives near the market, often cycles to school with me.", "o": ["who", "that", "which", "whom"], "a": 0, "e": "Mệnh đề không xác định giữa hai dấu phẩy, chỉ người làm chủ ngữ nên dùng who, không dùng that.", "rule": "relative2"}, {"q": "Minh asked me ___ I would join the football club.", "o": ["that", "do", "whether", "will"], "a": 2, "e": "Câu hỏi Yes/No tường thuật dùng whether/if, sau đó S + would.", "rule": "reported2"}, {"q": "She asked me what time ___ at that time.", "o": ["did the lesson start", "does the lesson start", "start the lesson", "the lesson started"], "a": 3, "e": "Câu hỏi Wh- tường thuật bỏ đảo ngữ: Wh-word + S + V lùi thì.", "rule": "reported2"}, {"q": "The teacher told us ___ our phones during the test.", "o": ["not use", "not to use", "to not using", "don't use"], "a": 1, "e": "Mệnh lệnh phủ định tường thuật: told + O + not to V.", "rule": "reported2"}, {"q": "If it rains tomorrow, we ___ indoor games.", "o": ["will play", "would play", "played", "would have played"], "a": 0, "e": "Tomorrow và điều kiện có thể xảy ra là loại 1: will + V.", "rule": "condmix"}, {"q": "If I ___ taller, I would join the basketball team.", "o": ["am", "will be", "be", "were"], "a": 3, "e": "Điều kiện không thật ở hiện tại, với I dùng were trong loại 2.", "rule": "condmix"}, {"q": "You won't pass the mock exam ___ you revise your lessons regularly.", "o": ["if", "when", "unless", "because"], "a": 2, "e": "Nghĩa là nếu không ôn bài thì không đậu: unless = if ... not.", "rule": "condmix"}], "blockWr": {"passive2": [{"cue": "Students must return library books on time. (Rewrite the sentence in the passive voice.)", "model": "Library books must be returned on time.", "accept": ["library books must be returned on time", "library books must be returned on time by students"], "e": "Tân ngữ library books lên đầu, modal bị động là must be + V3 (returned)."}, {"cue": "They have built a new canteen behind our school. (Rewrite the sentence in the passive voice.)", "model": "A new canteen has been built behind our school.", "accept": ["a new canteen has been built behind our school", "a new canteen has been built behind our school by them"], "e": "Hiện tại hoàn thành bị động: has been + V3 (built), chủ ngữ a new canteen số ít."}], "relative2": [{"cue": "That is the boy. His father is a doctor. (Join the sentences with whose.)", "model": "That is the boy whose father is a doctor.", "accept": ["that is the boy whose father is a doctor"], "e": "His father đổi thành whose father để nối hai câu."}], "reported2": [{"cue": "\"Do you like reading comics?\" Nam asked me. (Rewrite the sentence in reported speech.)", "model": "Nam asked me if I liked reading comics.", "accept": ["nam asked me if i liked reading comics", "nam asked me whether i liked reading comics"], "e": "Câu hỏi Yes/No dùng if/whether, like lùi thành liked, bỏ dấu hỏi."}, {"cue": "\"Don't talk during the listening test,\" the teacher told us. (Rewrite the sentence in reported speech.)", "model": "The teacher told us not to talk during the listening test.", "accept": ["the teacher told us not to talk during the listening test"], "e": "Mệnh lệnh phủ định: told + us + not to talk."}], "condmix": [{"cue": "If you don't wear a helmet, you may be fined. (Rewrite the sentence with unless.)", "model": "Unless you wear a helmet, you may be fined.", "accept": ["unless you wear a helmet you may be fined"], "e": "Unless = if ... not nên bỏ don't sau unless."}]}, "ts10mcq": [{"q": "A new sports hall ___ in our town next year.", "o": ["will build", "builds", "will be built", "is build"], "a": 2, "e": "Hội trường thể thao sẽ được xây: will be + V3."}, {"q": "I don't know the reason ___ he was absent yesterday.", "o": ["why", "which", "whose", "where"], "a": 0, "e": "Sau the reason dùng why để chỉ lí do."}, {"q": "He asked me what time ___ yesterday.", "o": ["does the lesson start", "did the lesson start", "the lesson starts", "the lesson started"], "a": 3, "e": "Câu hỏi tường thuật dùng trật tự S + V và lùi thì, không đảo trợ động từ."}, {"q": "If she had more free time, she ___ to play the piano.", "o": ["will learn", "would learn", "learns yesterday", "learn"], "a": 1, "e": "Mệnh đề If dùng quá khứ had nên mệnh đề chính dùng would + V."}, {"q": "All our exercises ___ already.", "o": ["has been checked", "have checked", "have been checked", "check"], "a": 2, "e": "Bài tập được kiểm tra rồi: have been + V3, chủ ngữ số nhiều."}, {"q": "Da Lat, ___ many tourists visit in summer, is famous for its cool weather.", "o": ["which", "that", "who", "whose"], "a": 0, "e": "Mệnh đề không xác định chỉ vật/nơi chốn dùng which, không dùng that sau dấu phẩy."}], "ts10wr": [{"cue": "They will open a new road near our school next month. (Rewrite the sentence in the passive voice.)", "model": "A new road will be opened near our school next month.", "accept": ["a new road will be opened near our school next month", "a new road will be opened near our school next month by them"], "e": "Bị động tương lai: will be + V3 (opened)."}, {"cue": "This is the school. I studied there for four years. (Join the sentences with where.)", "model": "This is the school where I studied for four years.", "accept": ["this is the school where i studied for four years"], "e": "There chỉ nơi chốn nên thay bằng where và bỏ there."}, {"cue": "\"Please open the window,\" she asked me. (Rewrite the sentence in reported speech.)", "model": "She asked me to open the window.", "accept": ["she asked me to open the window"], "e": "Yêu cầu lịch sự please dùng asked + O + to V."}, {"cue": "You should take a short break after studying for an hour. (Rewrite the sentence beginning with If I were you.)", "model": "If I were you, I would take a short break after studying for an hour.", "accept": ["if i were you i would take a short break after studying for an hour"], "e": "Khuyên ai đó dùng If I were you, I would + V."}], "fix": [{"q": "The homework must be do before Friday.", "o": ["The homework must do before Friday.", "The homework must be done before Friday.", "The homework must be do before Friday.", "The homework must done before Friday."], "a": 1, "e": "Modal bị động phải là must be + V3, dạng đúng là done."}, {"q": "I met a singer which songs are popular with teenagers.", "o": ["I met a singer which songs are popular with teenagers.", "I met a singer who songs are popular with teenagers.", "I met a singer whom songs are popular with teenagers.", "I met a singer whose songs are popular with teenagers."], "a": 3, "e": "Trước danh từ songs cần whose để chỉ sở hữu."}, {"q": "She asked me where did I buy that notebook the day before.", "o": ["She asked me where I had bought that notebook the day before.", "She asked me where did I buy that notebook the day before.", "She asked me where do I buy that notebook the day before.", "She asked me where I buy that notebook the day before."], "a": 0, "e": "Câu hỏi tường thuật: Wh-word + S + V lùi thì, không đảo did lên trước chủ ngữ."}, {"q": "Unless you don't study harder, you will fail the entrance exam.", "o": ["Unless you don't study harder, you will fail the entrance exam.", "If you study harder, you will fail the entrance exam.", "Unless you study harder, you will fail the entrance exam.", "Unless you will study harder, you will fail the entrance exam."], "a": 2, "e": "Unless đã có nghĩa phủ định nên không thêm don't sau unless."}, {"q": "The room has been clean already.", "o": ["The room has been clean already.", "The room has been cleaned already.", "The room has cleaned already.", "The room have been cleaned already."], "a": 1, "e": "Hiện tại hoàn thành bị động cần has been + V3 (cleaned), chủ ngữ số ít."}], "reading": {"title": "A Greener Schoolyard", "text": "<p>Our school has started a new project to make the campus greener. More trees will be planted along the main path, and plastic bottles must be put in special bins. The old library, which was built many years ago, has been repainted, and new reading corners have been created for students. Mr Nam, whose class won the recycling contest last month, said the project would continue until the end of the school year. This is the garden where Grade 9 students grow vegetables, and Friday afternoon is the time when they water the plants together.</p><p>Last week, our head teacher asked us whether we wanted to join the Green Club. She also asked what we could do to save water at school. Then she told us not to leave taps running and asked us to turn off lights when we left a room. If every class takes part, our school will become cleaner and more beautiful. Unless we act now, plastic waste will keep growing. If I were you, I would bring a reusable bottle every day and remind my friends to do the same. Small actions, done by many students, can make a big difference.</p>", "qs": [{"q": "What will be planted along the main path?", "o": ["Flowers in classrooms", "Plastic bottles", "More trees", "New reading corners"], "a": 2, "e": "Bài đọc nói thêm cây sẽ được trồng dọc lối đi chính."}, {"q": "Whose class won the recycling contest last month?", "o": ["Mr Nam's class", "The head teacher's class", "Grade 9's garden club", "The Green Club"], "a": 0, "e": "Bài đọc nhắc lớp của thầy Nam đã thắng cuộc thi tái chế tháng trước."}, {"q": "What did the head teacher ask the students?", "o": ["Whether they liked the old library", "Whether they wanted to join the Green Club", "Where they planted trees", "When they watered the plants"], "a": 1, "e": "Cô hiệu trưởng hỏi học sinh có muốn tham gia Câu lạc bộ Xanh không."}, {"q": "What were the students told not to do?", "o": ["Turn off the lights", "Join the Green Club", "Bring a reusable bottle", "Leave taps running"], "a": 3, "e": "Học sinh được dặn không để vòi nước chảy."}, {"q": "What does the writer advise readers to do?", "o": ["Use more plastic bottles", "Leave lights on", "Bring a reusable bottle every day", "Stop recycling"], "a": 2, "e": "Người viết khuyên mang chai dùng lại được mỗi ngày."}]}, "mini": [{"q": "School uniforms ___ clean and tidy.", "o": ["should be kept", "should keep", "should be keep", "should kept"], "a": 0, "e": "Đồng phục được giữ sạch: should be + V3."}, {"q": "Tet is the time ___ families gather and wish each other good luck.", "o": ["where", "whose", "when", "who"], "a": 2, "e": "The time chỉ thời gian nên dùng when."}, {"q": "He asked me if I ___ help him the next day.", "o": ["will", "can", "do", "could"], "a": 3, "e": "Can lùi thành could khi tường thuật, the next day cũng là dấu hiệu lùi thì."}, {"q": "If we lived near the sea, we ___ swimming every morning.", "o": ["will go", "would go", "go yesterday", "goes"], "a": 1, "e": "Mệnh đề If dùng lived (loại 2) nên mệnh đề chính dùng would + V."}, {"q": "The English speaking contest ___ in the hall tomorrow morning.", "o": ["will hold", "holds", "will be held", "hold"], "a": 2, "e": "Cuộc thi sẽ được tổ chức: will be + V3."}, {"q": "Can you show me the shop ___ I can buy notebooks?", "o": ["where", "whose", "who", "when"], "a": 0, "e": "Shop là nơi chốn, mệnh đề sau đã đủ chủ-vị nên dùng where."}, {"q": "My mother told me ___ late for school.", "o": ["not be", "don't be", "to not being", "not to be"], "a": 3, "e": "Mệnh lệnh phủ định tường thuật: told + O + not to V."}, {"q": "___ you book early, the tickets may sell out.", "o": ["If", "Unless", "Because", "Although"], "a": 1, "e": "Nghĩa là nếu không đặt sớm thì vé có thể hết: unless = if ... not."}, {"q": "The new bridge ___ since January.", "o": ["has been used", "has used", "use", "is use"], "a": 0, "e": "Cây cầu được sử dụng từ tháng Một: has been + V3."}, {"q": "Ms Hoa, ___ daughter is in my class, teaches English at our school.", "o": ["who", "which", "whose", "where"], "a": 2, "e": "Trước danh từ daughter cần whose, và mệnh đề không xác định có dấu phẩy."}], "remember3": ["⚠️ Bị động nâng cao đừng quên be/been: will be done, must be done, has been done — không viết will be do hay has been do.", "⚠️ Câu hỏi tường thuật bỏ đảo ngữ và lùi thì: asked where I lived (không asked where did I live); mệnh lệnh phủ định là told me not to ...", "⚠️ Unless đã là if ... not nên không thêm not: Unless you hurry, ... — và mệnh đề không xác định có dấu phẩy thì không dùng that."]};
+const state = { diag:{score:0,done:0}, guided:{score:0}, bwr:{score:0}, ts:{score:0}, wr:{score:0}, fix:{score:0}, rd:{score:0}, mini:{score:0} };
+const BWR_TOTAL = Object.values(DATA.blockWr).reduce(function(n, arr){ return n + arr.length; }, 0);
+const TOTAL = DATA.guided.length + BWR_TOTAL + DATA.ts10mcq.length + DATA.ts10wr.length + DATA.fix.length + DATA.reading.qs.length + DATA.mini.length;
+document.getElementById('hTitle').textContent = '🛟 ' + DATA.title;
+document.getElementById('hSub').textContent = DATA.subtitle;
+document.getElementById('rdTitle').textContent = DATA.reading.title;
+document.getElementById('rdText').innerHTML = DATA.reading.text;
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function totalScore(){ return state.guided.score + state.bwr.score + state.ts.score + state.wr.score + state.fix.score + state.rd.score + state.mini.score; }
+function updTotal(){ document.getElementById('totalChip').textContent = totalScore() + ' / ' + TOTAL; }
+const MALE_HINT = /\bmale\b|ryan|george|daniel|arthur|brian|guy/i;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return vs.find(function(v){ return /en[-_]GB/i.test(v.lang) && !MALE_HINT.test(v.name); })
+      || vs.find(function(v){ return /en[-_]GB/i.test(v.lang); })
+      || vs.find(function(v){ return /^en/i.test(v.lang); }) || null;
+}
+function speakText(t){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const clean = t.replace(/<[^>]+>/g,' ').replace(/_+/g,' blank ').replace(/\s+/g,' ').trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'en-GB'; u.rate = 0.92;
+  const v = pickVoice(); if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){ if(window.speechSynthesis) speechSynthesis.cancel(); }
+function speakPassage(){ speakText(DATA.reading.title + '. ' + DATA.reading.text); }
+if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; }
+function ttsBtns(text){
+  const wrap = document.createElement('span');
+  const b1 = document.createElement('button'); b1.className = 'btn tts'; b1.textContent = '🔊 Nghe';
+  b1.addEventListener('click', function(){ speakText(text); });
+  const b2 = document.createElement('button'); b2.className = 'btn tts'; b2.textContent = '⏹';
+  b2.addEventListener('click', stopSpeak);
+  wrap.appendChild(b1); wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(b2);
+  return wrap;
+}
+function makeMCQ(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  let html = '<div class="qtext">' + numLabel + '. ' + it.q + '</div><div class="opts">';
+  it.o.forEach(function(o, j){ html += '<button class="opt" data-j="' + j + '">' + 'ABCD'[j] + '. ' + o + '</button>'; });
+  html += '</div><div class="qfoot"><button class="btn checkBtn">✔ Check</button></div><div class="explain"></div>';
+  div.innerHTML = html;
+  div.querySelector('.qfoot').appendChild(ttsBtns(it.q + ' ' + it.o.join('. ')));
+  let sel = -1, checked = false;
+  const optBtns = div.querySelectorAll('.opt');
+  optBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(checked) return;
+      sel = parseInt(b.dataset.j, 10);
+      optBtns.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    if(sel < 0){ alert('Chọn một đáp án trước đã nhé!'); return; }
+    checked = true;
+    const ok = sel === it.a;
+    if(ok) state[secKey].score++;
+    optBtns.forEach(function(b, j){
+      b.disabled = true;
+      if(j === it.a) b.classList.add('correct');
+      else if(j === sel) b.classList.add('wrong');
+    });
+    const ex = div.querySelector('.explain');
+    ex.innerHTML = (ok ? '🎉 <b>Đúng rồi!</b> ' : '❌ <b>Chưa đúng.</b> ') + it.e;
+    ex.classList.add('show');
+    this.disabled = true;
+    if(secKey === 'diag'){
+      state.diag.done++;
+      if(state.diag.done === DATA.diag.length){
+        document.getElementById('diagResult').textContent = 'Kết quả chẩn đoán: ' + state.diag.score + ' / ' + DATA.diag.length + ' — giờ mình ôn lại từng phần cho chắc nhé! 💪';
+      }
+    }
+    updTotal();
+  });
+  return div;
+}
+function makeWriting(it, secKey, numLabel){
+  const div = document.createElement('div'); div.className = 'q';
+  div.innerHTML = '<div class="qtext">' + numLabel + '. ' + it.cue + '</div>' +
+    '<input class="wrInput" type="text" placeholder="Viết câu của em vào đây…" autocomplete="off">' +
+    '<div class="qfoot"><button class="btn checkBtn">✔ Check</button></div>' +
+    '<div class="model"></div><div class="explain"></div>';
+  div.querySelector('.qfoot').appendChild(ttsBtns(it.cue));
+  let checked = false;
+  div.querySelector('.checkBtn').addEventListener('click', function(){
+    if(checked) return;
+    const v = norm(div.querySelector('.wrInput').value);
+    if(!v){ alert('Viết câu của em trước đã nhé!'); return; }
+    checked = true;
+    const ok = it.accept.map(norm).indexOf(v) >= 0;
+    if(ok) state[secKey].score++;
+    const m = div.querySelector('.model');
+    m.textContent = (ok ? '🎉 Đúng rồi! ' : 'Đáp án đúng: ') + it.model;
+    m.classList.add('show');
+    const ex = div.querySelector('.explain');
+    ex.textContent = it.e; ex.classList.add('show');
+    this.disabled = true;
+    div.querySelector('.wrInput').disabled = true;
+    updTotal();
+  });
+  return div;
+}
+function renderBlocks(){
+  const box = document.getElementById('blockBox');
+  DATA.cards.forEach(function(c, ci){
+    const fc = document.createElement('div'); fc.className = 'fcard';
+    let html = '<h3>Thẻ ' + (ci+1) + ' — ' + c.title + '</h3>';
+    if(c.tables && c.tables.length){
+      c.tables.forEach(function(t){
+        html += '<div class="gtableWrap"><div class="gtableCap">📋 ' + t.caption + '</div><table class="gtable"><thead><tr>' +
+          t.head.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          t.rows.map(function(r){ return '<tr>' + r.map(function(cell){ return '<td>' + cell + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div>';
+      });
+    } else {
+      html += '<div class="formula">' + c.formula + '</div>';
+    }
+    c.ex.forEach(function(e){ html += '<div class="ex">✅ ' + e + '</div>'; });
+    html += '<div class="ex"><span class="wrong">✗ ' + c.wrong + '</span> → <span class="right">✓ ' + c.right + '</span></div>';
+    html += '<div class="note">💡 ' + c.note + '</div>';
+    fc.innerHTML = html;
+    box.appendChild(fc);
+    const key = c.key;
+    const gItems = DATA.guided.filter(function(q){ return q.rule === key; });
+    if(gItems.length){
+      const lab = document.createElement('div'); lab.className = 'blockLabel';
+      lab.textContent = '✏️ Luyện ngay — ' + c.title;
+      box.appendChild(lab);
+      gItems.forEach(function(it, i){ box.appendChild(makeMCQ(it, 'guided', i+1)); });
+    }
+    const wItems = (DATA.blockWr && DATA.blockWr[key]) || [];
+    if(wItems.length){
+      const lab2 = document.createElement('div'); lab2.className = 'blockLabel';
+      lab2.textContent = '✍️ Viết lại câu — ' + c.title;
+      box.appendChild(lab2);
+      wItems.forEach(function(it, i){ box.appendChild(makeWriting(it, 'bwr', i+1)); });
+    }
+  });
+}
+function renderInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeMCQ(it, secKey, i+1)); });
+}
+function renderWritingInto(boxId, items, secKey){
+  const box = document.getElementById(boxId);
+  items.forEach(function(it, i){ box.appendChild(makeWriting(it, secKey, i+1)); });
+}
+function buildReport(){
+  const name = document.getElementById('stuName').value.trim() || 'Hải Thụy';
+  document.getElementById('rpName').textContent = name;
+  document.getElementById('rpDiag').textContent = state.diag.score + ' / ' + DATA.diag.length;
+  document.getElementById('rpGuided').textContent = state.guided.score + ' / ' + DATA.guided.length;
+  document.getElementById('rpBwr').textContent = state.bwr.score + ' / ' + BWR_TOTAL;
+  document.getElementById('rpTs').textContent = state.ts.score + ' / ' + DATA.ts10mcq.length;
+  document.getElementById('rpWr').textContent = state.wr.score + ' / ' + DATA.ts10wr.length;
+  document.getElementById('rpFix').textContent = state.fix.score + ' / ' + DATA.fix.length;
+  document.getElementById('rpRd').textContent = state.rd.score + ' / ' + DATA.reading.qs.length;
+  document.getElementById('rpMini').textContent = state.mini.score + ' / ' + DATA.mini.length;
+  const t = totalScore();
+  document.getElementById('rpTotal').textContent = t + ' / ' + TOTAL;
+  const pct = t / TOTAL;
+  document.getElementById('rpMsg').textContent = pct >= 0.85 ? 'Xuất sắc! Ngữ pháp đã chắc hơn nhiều rồi 🌟' : (pct >= 0.65 ? 'Tốt lắm! Đọc lại 3 lỗi cần nhớ bên dưới nhé 💪' : (pct >= 0.45 ? 'Đã tiến bộ! Ôn lại thẻ công thức rồi làm lại mini-test nhé 📖' : 'Đừng nản — xem lại từng thẻ lí thuyết và làm lại từng phần nhé 🛟'));
+  document.getElementById('rpRemember').innerHTML = '<div style="font-weight:800;color:var(--bad)">3 LỖI CẦN NHỚ CỦA BÀI NÀY:</div>' + DATA.remember3.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  document.getElementById('reportCard').style.display = 'block';
+}
+renderInto('diagBox', DATA.diag, 'diag');
+renderBlocks();
+renderInto('ts10Box', DATA.ts10mcq, 'ts');
+renderWritingInto('ts10wrBox', DATA.ts10wr, 'wr');
+renderInto('fixBox', DATA.fix, 'fix');
+renderInto('rdBox', DATA.reading.qs, 'rd');
+renderInto('miniBox', DATA.mini, 'mini');
+updTotal();
+const sb = document.getElementById('scrollBtn');
+function updScrollBtn(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  sb.textContent = atBottom ? '⬆' : '⬇';
+}
+sb.addEventListener('click', function(){
+  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 60;
+  window.scrollTo({ top: atBottom ? 0 : document.body.scrollHeight, behavior:'smooth' });
+});
+window.addEventListener('scroll', updScrollBtn);
+</script>
+</body>
+</html>
